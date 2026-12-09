@@ -118,6 +118,11 @@ for f in FRAMES:
     # untouched; limbs/hands are NOT rotated (hands stay on the wheel). S1/B1 only.
     _tilt = TF.arg("--cardtilt", None)
     if _tilt and SEC == "S1" and f <= 60:
+        # matrix_world is STALE here (pose() sets loc/rot/scale; nothing updated the
+        # depsgraph since) — the first tilt version rotated the cards around their
+        # creation positions and teleported the driver out of the car. Update first
+        # (same pattern as the thread block above).
+        bpy.context.view_layer.update()
         _q, _X, _Y, _Z = drv.frame_axes(f)
         _R = Quaternion(_X, math.radians(float(_tilt))).to_matrix().to_4x4()
         _cards = [o for o in (drv.o_body, drv.o_head, drv.o_face, drv.o_hat) if o]

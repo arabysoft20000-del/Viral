@@ -330,3 +330,11 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
 - B1 tilt QA caveat: the earlier +/-40 QA stills (runs 48401057762 / 48402188188)
   are inconclusive — f35 sat inside the same tracking divergence and sparse QA
   solve; the tilt is re-verified on dense frames with the tracking fix.
+- RIDE FIX VERIFIED (runs 48411163559 / 48411227850): S2 f205 — the driver is
+  present, centred, wide-eyed stare at the tree, hand at the wheel; f210 talking.
+  The B3 vanish is FIXED. S1: the car now stays framed through f48 (was: exits
+  f44+). BUT with --cardtilt the driver is STILL absent in dense renders — the
+  tilt block itself was broken: it read matrix_world without a depsgraph update
+  (stale/creation transforms), rotating the cards around their creation spots
+  and teleporting him out of the car. Fixed: view_layer.update() before the
+  tilt math (same pattern as the thread block). Re-verifying.
