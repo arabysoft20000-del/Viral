@@ -291,3 +291,17 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   shorts made with it. In ALL of the tool's own output the character card is
   presented face-to-camera at near-eye-level; the card is never filmed steeply from
   above. The B1 card tilt therefore follows the tool's own presentation convention.
+- Diagnostics round 2 verdicts (S1 excerpt): raw/no-denoise 80.39 (OIDN is not
+  the amplifier); raw+atadenoise 74.51; tufts hidden 88.24; tuft shadows off
+  90.20. Every content suspect eliminated except the ground material family
+  as a whole -> --flatworld diagnostic added (ground/road/hills -> one flat
+  colour, geometry kept).
+- CRITICAL B3 FINDING (parallel agent's QA + dense runs 48401079645 /
+  48402933737, verified on the frames): the driver VANISHES for a window of
+  frames around the f205 stare snap (absent f203-f207 at least; present
+  f195, f210, f215) in the FILM B3 shot — not a sparse-solve artifact (dense
+  solve identical). The empty frames poison S2's shimmer too (dense excerpt
+  measured 460). Finals must not ship until the vanish is fixed + verified;
+  suspect zone: rig root_fn billboard/seat compensation or the f205 face
+  snap in make_driver. B4 reframe verified on QA f255: chin ~68% (clears the
+  70% caption band, tight), face flush-left by design.
