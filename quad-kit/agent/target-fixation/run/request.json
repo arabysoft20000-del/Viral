@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S3,S5", "note": "board v4: B8 left-rear profile, B11b wider"}
+{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S3", "note": "board v5: B8 front-left open-side profile"}

@@ -153,3 +153,8 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   mirrors the sign/sky and the driver vanishes -> v4 shoots B8 from the left-rear (open
   side, no glass in the line). B11b v3: the pass read (car threads the gap) but too
   close/cropped -> v4 pulls back and widens (lens 28-30).
+- Board v4 (run 48371813880): B11b fixed (car threads the gap, full frame). B8 v4 from
+  the left-rear was hopeless — a rear angle can never show his eye (his own headrest
+  hides his head). v5 uses B6's proven front-left geometry (sight lines pass through the
+  OPEN side of the windshield frame, not the glass), aimed at the true eye-hand midpoint
+  rel(-0.42, 0.05), lens 36-38.
