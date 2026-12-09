@@ -126,7 +126,7 @@ def build_world(cache_dir, haze=False):
     # ---- rocks + dry bushes + verge grass
     S.scatter_kit("boulder_01", 7, lambda r: (r.choice((-1, 1)) * r.uniform(9, 60), r.uniform(-40, 180)), gz, (0.8, 2.4), seed=13)
     S.scatter_kit("rock_07", 16, lambda r: (r.choice((-1, 1)) * r.uniform(6.5, 45), r.uniform(-40, 180)), gz, (0.3, 0.9), seed=14)
-    S.scatter_kit("dry_branches_medium_01", 26, lambda r: (r.choice((-1, 1)) * r.uniform(6.2, 40), r.uniform(-40, 180)), gz, (0.5, 1.1), seed=15)
+    S.scatter_kit("dry_branches_medium_01", 18, lambda r: (r.choice((-1, 1)) * r.uniform(12, 42), r.uniform(-40, 180)), gz, (0.5, 1.1), seed=15)
     gt = ("#6a5a28", "#9a8a4a", "#dcc794")
     def verge(r):
         return (r.choice((-1, 1)) * r.uniform(4.6, 10.5), r.uniform(-45, 185))
@@ -197,15 +197,9 @@ def build_car():
     inner = mb2.build("car_inner", [darkm, darkm, cream, chrome], root, sharp=55)
     TC.add_ink(inner, 0.012)
 
-    # windshield: two posts + a low glass pane (raked back)
-    glass_m = bpy.data.materials.new("tf_glass"); glass_m.use_nodes = True
-    gb = glass_m.node_tree.nodes["Principled BSDF"]
-    gb.inputs["Base Color"].default_value = (0.78, 0.87, 0.92, 1.0); gb.inputs["Alpha"].default_value = 0.22
-    gb.inputs["Roughness"].default_value = 0.06; gb.inputs["Metallic"].default_value = 0.0
-    ws = S.plane("windshield", 1.5, 0.52, glass_m, (0, 0, 0), (0, 0, 0))
-    ws.parent = root; ws.matrix_parent_inverse = Matrix.Identity(4)
-    ws.location = (0, 0.94, 1.22); ws.rotation_euler = (math.radians(68), 0, 0)
-    ws.visible_shadow = False
+    # windshield: posts only, NO glass pane — in the phase 4 test the alpha pane rendered as
+    # a huge blurred translucent slab between camera and driver (DOF + specular). A cartoon
+    # roadster reads fine with just the frame.
     mb3 = P.MB()
     for sd in (-1, 1):
         P.tube(mb3, (sd * 0.74, 0.90, 0.98), (sd * 0.74, 1.02, 1.46), 0.022, mi=0)
