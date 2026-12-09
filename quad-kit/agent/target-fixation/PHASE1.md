@@ -1,8 +1,12 @@
 # Phase 1 — Story: Target Fixation (تثبيت النظر على الهدف)
 
-APPROVED by Araby 2026-12-09 ("اعتماد"). Remaining Phase 1 input: his voice
-take of this script, 55-67 s, one take; words.json is made from it on the
-runner (assemble words.py / cartoon-daily words.py) and locks Phase 2 frames.
+CLOSED 2026-12-09. Correction by Araby: his approval ("اعتماد") is for the
+voice take HE sent (39.73 s, 116 words) — not for the 147-word script.txt,
+which is SUPERSEDED and kept for the record only. The approved narration is
+script_approved.txt (reconstructed 1:1 from his take); the voice is
+voice.wav, untouched; timings are words.json from his word file.
+Note: 39.73 s is below the brief's 55-67 s range — Araby chose his take
+as-is, and the voice is never altered. The Short is therefore ~40 s.
 
 - Script: script.txt — 147 Arabic words (target 145-160), one narrator ("he"
   only, no real names), hook in the first sentence, "شايف،" turn, escalation
