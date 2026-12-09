@@ -338,3 +338,14 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   (stale/creation transforms), rotating the cards around their creation spots
   and teleporting him out of the car. Fixed: view_layer.update() before the
   tilt math (same pattern as the thread block). Re-verifying.
+- TILT VERIFIED (run 48420877612, +40 with the depsgraph fix): at f35 and f41 the
+  driver presents to the drone — cap, face (eyes readable) and teal torso all
+  visible; he reads as a seated person, not paper. The -40 run (48417611664)
+  pitched the cards forward-down (cap-top only, torso hidden) — wrong direction.
+  Finals will use --cardtilt 40 (S1 f1-60 only; guard in tf_section).
+- FRESH CAMERA AUDIT (static, tf_shots @ 75c430d): file clean (no half-applied
+  edits); pull-out PASS predicted 21.1-23.0% (subject-scale proxy) — no pull-out
+  edit; NO required camera edits; cuts on beats PASS; B3 f193 landing verified.
+  One flag: smear/whip zone at the f61 cut from the S1 car y-knot (60,-8)/(61,8)
+  speed spike — dense stills f49-70 ordered before finals to eyeball it. Known
+  deliberate deviation left alone: B2 first-segment eases + f76 stop (R6 design).
