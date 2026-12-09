@@ -31,7 +31,7 @@ jobs:
       - id: p
         run: |
           M=$(jq -r '.matrix // ""' $TF/run/request.json)
-          if [ -n "$M" ]; then echo "secs=$(echo $M | jq -R 'split(",")')" >> $GITHUB_OUTPUT;
+          if [ -n "$M" ]; then echo "secs=$(echo $M | jq -Rc 'split(",")')" >> $GITHUB_OUTPUT;
           else echo 'secs=[""]' >> $GITHUB_OUTPUT; fi
           cat $TF/run/request.json
   run:
