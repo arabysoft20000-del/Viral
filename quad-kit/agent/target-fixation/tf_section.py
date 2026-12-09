@@ -25,6 +25,7 @@ if TF.arg("--qa", None):
     FRAMES = list(SH.QA_FRAMES[SEC]); F0, F1 = FRAMES[0], FRAMES[-1]
 
 sc = TF.setup(SPP, PCT); sc.frame_start, sc.frame_end = F0, F1
+if TF.arg("--nodenoise", None): sc.cycles.use_denoising = False
 cam = TF.make_cam(sc)
 W = TF.build_world(CACHE)
 car = TF.build_car()

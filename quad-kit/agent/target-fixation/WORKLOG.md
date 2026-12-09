@@ -272,3 +272,16 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   (--cardtilt DEG; pitches body/head/face/hat cards + shadow twins about each card's
   own centre on the rig's lateral axis; limbs/hands untouched). B1 drone geometry:
   view elevation ~49 deg -> tilt 40 deg. QA: S1 --qa stills now include f35.
+- Diagnostics verdicts (all S1 excerpt f20-49, pct50/24spp): camlock (static
+  camera at f35 pose, car still drives through) p99 5.88 — rows 3-4 only (the
+  car's shadow sweep on the road). f/1.8 and f/8: 92.16, IDENTICAL metric to
+  attempt 4 (frames differ slightly; DOF is not the term). Parallel agent's
+  attempt 5 (motes emit 0, run 48392292414): 92.16 — motes are not the term.
+  Pixel traces: bright-sand pixels hold ~stable then spike/drop +-100-200 in
+  the fastest frames — sub-analysis-pixel shadow features aliasing through
+  the downscale, plus OIDN reconstruction crawl is now the prime suspect
+  (invariant to texture/specular/DOF/pct/atadenoise; the kit runs OIDN at
+  160 spp where its input is nearly clean). Next tests: --nodenoise (raw
+  24spp) and --nodenoise + --tdenoise. tf_section gained --nodenoise.
+  NOTE: excerpt p99 ~= 2.35x the full-section p99 (39.22 full vs ~92 excerpt
+  at their respective codes) — the excerpt is the worst 30 frames of B1.
