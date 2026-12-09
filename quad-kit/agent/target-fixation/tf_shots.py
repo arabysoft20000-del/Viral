@@ -1,0 +1,186 @@
+"""Target Fixation — shot data: car tracks, cameras, acting keys per section.
+All frames are GLOBAL (f = round(s*30)+1 on Araby's take). World: road +Y, tree (0.6, 75),
+sign (5.6, 61), car lane x=+1.7. Camera keys: (frame, loc, aim, lens) for shotlib.EaseCam;
+loc/aim may be functions of the car position at that frame (tracked shots) — resolved by
+cameras() into plain EaseCams per section run."""
+import math
+from mathutils import Vector
+import tf_lib as TF
+from shotlib import EaseCam
+import toonrig as TR
+
+RANGES = {"S1": (1, 119), "S2": (120, 370), "S3": (371, 744), "S4": (745, 941), "S5": (942, 1212)}
+TREE = Vector((TF.TREE_XY[0], TF.TREE_XY[1], 0.0))
+GZ = TF.gz
+
+
+def _track(keys):
+    """keys [(f, v)] -> fn(f) via the rig's monotone cubic"""
+    ks = [(float(f), float(v)) for f, v in keys]
+    return lambda f: TR.mono_cubic(ks, float(f))
+
+
+def _car(xk, yk):
+    fx, fy = _track(xk), _track(yk)
+    cache = {}
+    def fn(f):
+        x, y = fx(f), fy(f)
+        # yaw from the path tangent; travel = accumulated path length (numeric)
+        x2, y2 = fx(f + 1), fy(f + 1)
+        yaw = math.degrees(math.atan2(-(x2 - x), (y2 - y))) if (x2 - x) or (y2 - y) else 0.0
+        if not cache:
+            px, py, acc = fx(1), fy(1), 0.0
+            for g in range(1, f + 1):
+                qx, qy = fx(g), fy(g); acc += math.hypot(qx - px, qy - py); px, py = qx, qy
+            cache["t"] = acc; cache["f"] = f
+        else:
+            px, py, acc = fx(cache["f"]), fy(cache["f"]), cache["t"]
+            step = 1 if f > cache["f"] else -1
+            for g in range(cache["f"] + step, f + step, step):
+                qx, qy = fx(g), fy(g); acc += step * math.hypot(qx - px, qy - py); px, py = qx, qy
+            cache["t"] = acc; cache["f"] = f
+        steer = max(-70.0, min(70.0, -yaw * 6.0))
+        return (Vector((x, y, GZ(x, y) + 0.02)), yaw, steer, cache["t"])
+    return fn
+
+
+# car paths per section: (x keys, y keys) in global frames
+_CAR_KEYS = {
+    "S1": ([(1, 1.7), (119, 1.7)], [(1, -30.0), (60, -8.0), (61, 8.0), (119, 20.0)]),
+    "S2": ([(120, 1.7), (239, 2.3), (316, 2.3), (370, 1.9)],
+           [(120, 26.0), (239, 36.0), (316, 41.0), (370, 47.0)]),
+    "S3": ([(371, 1.9), (522, 1.35), (592, 1.3), (744, 1.05)],
+           [(371, 47.0), (522, 53.0), (592, 55.0), (744, 59.0)]),
+    "S4": ([(745, 1.05), (941, 0.95)], [(745, 59.0), (823, 63.0), (941, 68.0)]),
+    "S5": ([(942, 0.95), (1000, 0.95), (1073, -1.6), (1212, -0.5)],
+           [(942, 68.0), (1014, 71.5), (1073, 76.5), (1212, 95.0)]),
+}
+
+
+def car_tracks(sec):
+    xk, yk = _CAR_KEYS[sec]
+    return _car(xk, yk)
+
+
+def _carpos(sec):
+    fn = car_tracks(sec)
+    return lambda f: fn(f)[0]
+
+
+def _head(sec):
+    cp = _carpos(sec)
+    return lambda f: cp(f) + Vector((-0.35, 0.1, 1.32))
+
+
+def _tree_top(f):
+    return Vector((TREE.x, TREE.y, 4.6))
+
+
+def _raw_cameras(sec):
+    """[(f0, f1, raw_keys, focus_fn)] — a key's loc/aim may be a callable of frame
+    (car-riding shots); cameras() below bakes them into plain EaseCams."""
+    C = _carpos(sec); H = _head(sec)
+    rel = lambda dx, dy, dz: (lambda f: C(f) + Vector((dx, dy, dz)))
+    if sec == "S1":
+        return [
+            (1, 60, [(1, (16, -34, 24), (-1, -16, 0), 24),
+                     (30, (11, -24, 15), (0, -8, 0.4), 28),
+                     (60, (7.5, -13, 7.5), (1.2, -2, 0.6), 33)], lambda f: C(f)),
+            (61, 119, [(61, (10.5, 34, 3.4), (0.6, 62, 2.2), 30),
+                       (86, (8.2, 40, 2.8), (0.6, 68, 2.4), 33),
+                       (119, (7.0, 44, 2.5), (0.7, 72, 2.2), 36)], lambda f: C(f) + Vector((0, 8, 0.8))),
+        ]
+    if sec == "S2":
+        return [
+            (120, 239, [(120, rel(-1.7, -0.7, 1.35), rel(-0.4, 0.3, 1.2), 30),
+                        (160, rel(-1.45, 0.9, 1.42), rel(-0.4, 0.25, 1.25), 32),
+                        (239, rel(-1.35, 1.15, 1.45), rel(-0.42, 0.2, 1.28), 34)], H),
+            (240, 316, [(240, rel(-1.05, 1.15, 1.5), rel(-0.42, 0.1, 1.34), 38),
+                        (316, rel(-0.92, 1.0, 1.48), rel(-0.42, 0.12, 1.36), 42)], H),
+            (317, 370, [(317, rel(6.8, -3.0, 1.7), rel(0, 2, 0.9), 30),
+                        (370, rel(6.4, -1.0, 1.6), rel(0, 3, 0.9), 32)], lambda f: C(f) + Vector((0, 1, 0.8))),
+        ]
+    if sec == "S3":
+        return [
+            (371, 522, [(371, rel(-1.6, 2.0, 1.55), rel(-0.4, 0.1, 1.3), 30),
+                        (450, rel(-1.15, 1.45, 1.5), rel(-0.42, 0.1, 1.33), 35),
+                        (522, rel(-0.88, 1.05, 1.47), rel(-0.42, 0.1, 1.35), 40)], H),
+            (523, 592, [(523, (-13.5, 44, 5.2), (0.4, 64, 1.2), 26),
+                        (592, (-16.5, 41, 6.4), (0.4, 65, 1.2), 24)], lambda f: C(f) + Vector((0, 4, 0.6))),
+            (593, 744, [(593, rel(1.75, 0.55, 1.42), rel(-0.42, 0.1, 1.3), 34),
+                        (670, rel(1.6, 0.75, 1.4), rel(-0.42, 0.1, 1.31), 36),
+                        (744, rel(1.5, 0.6, 1.42), rel(-0.42, 0.1, 1.3), 38)], H),
+        ]
+    if sec == "S4":
+        return [
+            (745, 823, [(745, rel(5.6, 9.5, 2.3), rel(0, 0.5, 0.9), 30),
+                        (823, rel(5.2, 8.6, 2.15), rel(0, 0.6, 0.9), 31)], lambda f: C(f) + Vector((0, 1, 0.8))),
+            (824, 941, [(824, rel(-3.4, 6.8, 1.85), rel(-0.3, 0.2, 1.15), 30),
+                        (890, rel(-2.7, 5.2, 1.7), rel(-0.35, 0.2, 1.22), 33),
+                        (941, rel(-2.15, 4.1, 1.62), rel(-0.4, 0.15, 1.28), 36)], H),
+        ]
+    if sec == "S5":
+        return [
+            (942, 1014, [(942, rel(-1.1, 1.25, 1.52), rel(-0.42, 0.1, 1.34), 38),
+                         (1014, rel(-0.98, 1.1, 1.5), rel(-0.42, 0.1, 1.35), 40)], H),
+            (1015, 1073, [(1015, rel(6.6, -2.0, 1.75), rel(0, 2.5, 0.9), 30),
+                          (1073, rel(6.0, 0.5, 1.65), rel(0, 2.0, 0.9), 32)], lambda f: C(f) + Vector((0, 1, 0.8))),
+            (1074, 1212, [(1074, rel(5.2, 3.5, 1.8), rel(0, 2, 0.9), 32),
+                          (1140, rel(9.0, -4.0, 6.5), rel(0, 3, 0.6), 27),
+                          (1212, rel(13.0, -13.0, 13.5), rel(0, 4, 0.4), 23)], lambda f: C(f) + Vector((0, 2, 0.5))),
+        ]
+    raise ValueError(sec)
+
+
+def cameras(sec):
+    """[(f0, f1, EaseCam, focus_fn)] with car-riding keys baked to world keys."""
+    out = []
+    for a, b, raw, ff in _raw_cameras(sec):
+        keys = []
+        for (f, l, t, n) in raw:
+            L = l(f) if callable(l) else Vector(l)
+            A = t(f) if callable(t) else Vector(t)
+            keys.append((f, L, A, n))
+        out.append((a, b, EaseCam(keys), ff))
+    return out
+
+
+# ------------------------------------------------------------------ acting
+# Face/body keys per section (global frames). look: + = pupils screen-right.
+# The tree sits screen-LEFT of his lane in exterior views; in cockpit views (camera on his
+# right/passenger side) the tree ahead reads screen-right — tune after previews.
+ACTING = {
+    "S1": [(1, dict(mo_smile=0.25, look=0.1)), (61, dict(eo=0.9, brow_lift=0.3)),
+           (80, dict(eo=1.0, ew=0.7, brow_lift=0.55, mo_smile=0.0)), (110, dict(eo=0.95, ew=0.6))],
+    "S2": [(120, dict(mo_smile=0.2, look=0.2)),
+           (127, dict(lean=-5, tilt=-4)), (150, dict(lean=2, tilt=1)),            # the yank + settle
+           (196, dict(eo=0.9, brow=0.2)), (205, dict(eo=1.0, ew=0.85, brow_lift=0.6, mo_smile=-0.1, look=0.55)),
+           (231, dict(eo=1.0, ew=0.85, look=0.55)),
+           (240, dict(look=0.55)), (250, dict(look=-0.8)), (266, dict(look=-0.8)),   # dart to the open road
+           (280, dict(look=0.6)), (292, dict(look=0.6)), (296, dict(look=-0.7)),    # snap back; again, faster
+           (303, dict(look=-0.7)), (307, dict(look=0.6)), (316, dict(look=0.6, eo=0.95, ew=0.7)),
+           (330, dict(brow=-0.3, mo_smile=-0.15)), (370, dict(look=0.5))],
+    "S3": [(371, dict(look=0.55, eo=1.0, ew=0.8, brow_lift=0.4, mo_smile=-0.1)),
+           (432, dict(sweat=1.0)), (470, dict(sweat=1.0, brow=-0.35)), (505, dict(sweat=0.0, brow=-0.2)),
+           (523, dict(eo=0.85, ew=0.3, brow_lift=0.2, mo_smile=0.05)),               # the naming beat breathes
+           (560, dict(look=0.3)), (592, dict(look=0.45)),
+           (593, dict(look=0.5, eo=0.95, ew=0.6)), (621, dict(brow=-0.3)),
+           (680, dict(lean=2.5)), (720, dict(lean=2.5, brow=-0.4)), (744, dict(lean=0.5))],
+    "S4": [(745, dict(look=0.4, eo=0.9, ew=0.5)),
+           (763, dict(look=0.95)), (782, dict(look=0.95, brow_lift=0.3)),           # glance at the sign
+           (790, dict(look=0.2, brow_lift=0.45, mo_smile=0.3, hop=0.03)),           # shrug
+           (806, dict(hop=0.0, mo_smile=0.15)), (823, dict(look=0.45)),
+           (824, dict(eo=0.95, ew=0.65, look=0.5)), (880, dict(brow=-0.3)),
+           (905, dict(look=0.75, lean=2.0)), (930, dict(look=0.75, eo=1.0, ew=0.8)),  # eye+hand as one
+           (941, dict(brow=-0.2))],
+    "S5": [(942, dict(look=0.6, eo=0.95, ew=0.7, brow=-0.25)),
+           (963, dict(look=-0.75, brow_lift=0.35)),                                  # شيل عينك — eyes leave the tree
+           (990, dict(look=-0.75, mo_smile=0.35, eo=0.9, ew=0.3)),                   # hold on the gap
+           (1014, dict(look=-0.6, mo_smile=0.45)),
+           (1030, dict(lean=-3)), (1073, dict(lean=0, mo_smile=0.6, brow_lift=0.2)),
+           (1120, dict(mo_smile=0.65)), (1180, dict(mo_smile=0.7, look=-0.2)), (1212, dict(mo_smile=0.7))],
+}
+
+
+def thread(sec):
+    return (615, 744) if sec == "S3" else None

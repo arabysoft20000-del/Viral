@@ -11,7 +11,7 @@ CACHE = os.path.join(OUT, "cache"); os.makedirs(CACHE, exist_ok=True)
 t0 = time.time()
 sc = TF.setup(SPP, PCT)
 cam = TF.make_cam(sc); cam.data.dof.use_dof = False
-W = TF.build_world(CACHE)
+W = TF.build_world(CACHE, haze=TF.arg("--nohaze", None) is None)
 car = TF.build_car()
 print("setup %.1fs" % (time.time() - t0), flush=True)
 
@@ -24,7 +24,9 @@ STILLS = [
     ("e_car_detail", (0.6, 0, -14, 12, 0.0), (4.4, 5.6, 1.5), (0, 0.4, 0.65), 34),
     ("f_cockpit", (1.7, 20, 0, 0, 90.0), (3.1, 23.4, 1.7), (1.2, 19.4, 0.9), 30),
 ]
+ONLY = TF.arg("--only", None)
 for name, (cx, cy, yaw, steer, trav), cl, aim, lens in STILLS:
+    if ONLY and name not in ONLY.split(","): continue
     TF.pose_car(car, (cx, cy, TF.gz(cx, cy) + 0.02), yaw, steer, trav)
     TF.set_cam(cam, cl, aim, lens)
     bpy.context.view_layer.update()

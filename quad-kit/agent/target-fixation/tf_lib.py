@@ -81,7 +81,7 @@ def _sign_texture(path=None):
     return os.path.join(HERE, "sign_board.png")
 
 
-def build_world(cache_dir):
+def build_world(cache_dir, haze=True):
     """the desert set. Returns dict(key=<card light key empty>, gz=gz)."""
     import glob as _glob
     hdr = sorted(_glob.glob(os.path.join(KC.ASSETS, "dl_hdri", "kloofendal_48d_partly_cloudy_puresky_*.hdr")))
@@ -90,7 +90,7 @@ def build_world(cache_dir):
     s = S.sun(S.sky_sun_az(-50), 38, 8.0, "#fff2dc", angle=S.KEY_ANGLE)
     key = S.key_from_sun(s)
     S.bounce_fill(s, 0.4, "#fff4e4")
-    S.haze((0, 60, 18), (700, 900, 38), 0.0008, "#ffedd6", 0.5)
+    if haze: S.haze((0, 60, 18), (700, 900, 38), 0.0008, "#ffedd6", 0.5)
 
     hc = "#e3d3ae"
     gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 7.0, 0.45), ("coast_sand_03", "#c9a05e", 3.0, 0.6)],
@@ -200,11 +200,11 @@ def build_car():
     # windshield: two posts + a low glass pane (raked back)
     glass_m = bpy.data.materials.new("tf_glass"); glass_m.use_nodes = True
     gb = glass_m.node_tree.nodes["Principled BSDF"]
-    gb.inputs["Base Color"].default_value = (0.55, 0.68, 0.75, 1.0); gb.inputs["Alpha"].default_value = 0.28
+    gb.inputs["Base Color"].default_value = (0.78, 0.87, 0.92, 1.0); gb.inputs["Alpha"].default_value = 0.22
     gb.inputs["Roughness"].default_value = 0.06; gb.inputs["Metallic"].default_value = 0.0
     ws = S.plane("windshield", 1.5, 0.52, glass_m, (0, 0, 0), (0, 0, 0))
     ws.parent = root; ws.matrix_parent_inverse = Matrix.Identity(4)
-    ws.location = (0, 0.94, 1.22); ws.rotation_euler = (math.radians(-68), 0, 0)
+    ws.location = (0, 0.94, 1.22); ws.rotation_euler = (math.radians(68), 0, 0)
     ws.visible_shadow = False
     mb3 = P.MB()
     for sd in (-1, 1):
