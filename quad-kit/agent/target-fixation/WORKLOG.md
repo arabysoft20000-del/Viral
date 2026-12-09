@@ -172,3 +172,11 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   tf_section.py: base axis (0,0,1), scale (1,1,L). Also the eye anchor's proud-of-face
   offset ran along rig-right X (0.16u) — now along the card normal Z (0.10u); radius
   0.014 -> 0.008.
+- Board v7 (run 48374126795): thread FIXED — a thin red line from his eye line down to
+  his steering hand (the cylinder-axis bug was the whole problem). BOARD COMPLETE:
+  labelled sheets assembled locally from the best board frames (v3 S1/S2/S4, v4 S5,
+  v7 S3) at ~/workspace/your_files/storyboard-tf/ (storyboard-sheet-1.png,
+  storyboard-sheet-2.png + 12 individual frames). Delivered to Araby via the parent
+  agent. FULL FINAL RENDER DOES NOT START until the board has gone to Araby.
+- Shimmer attempt 2 (micro-texture softening, in commit 3b0128a code) is still UNTESTED
+  — its S1 excerpt test is the first job after the storyboard delivery.
