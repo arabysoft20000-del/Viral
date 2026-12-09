@@ -55,3 +55,12 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   never push to main. Solution: tf.yml triggers on PUSH to agent/morgathia when
   run/request.json changes; the JSON carries {script, args, name, drawer, gates}. One push =
   one run. All later runs go through request.json edits.
+- Phase 3 (runs 48340470192, 48343509160): set BUILT, ONE-SHADOW OK hard=['sun']
+  soft=['bounce_fill']. Stills inspected: desert/road/tree/sign/car all read rich and lit;
+  sign pictogram readable, hero tree mid-road with one clean shadow. Fixes made: windshield
+  rake (+68 deg, top toward driver), lighter glass.
+- TIMING (CPU runner): pct50/32spp still = ~103 s WITH volume haze, ~30 s WITHOUT. Volume
+  haze dropped for good (build_world haze=False): the no-haze still is also more saturated /
+  closer to the reference; distance haze still comes from ground_mat's _haze_mix.
+  Budget: previews pct40/12spp ~7 s/f; finals pct50/24spp ~22 s/f (S3 374 f ≈ 2.3 h, fits
+  the 350 min job timeout; sections run as parallel matrix legs of one run for assembly).

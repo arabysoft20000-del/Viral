@@ -81,7 +81,7 @@ def _sign_texture(path=None):
     return os.path.join(HERE, "sign_board.png")
 
 
-def build_world(cache_dir, haze=True):
+def build_world(cache_dir, haze=False):
     """the desert set. Returns dict(key=<card light key empty>, gz=gz)."""
     import glob as _glob
     hdr = sorted(_glob.glob(os.path.join(KC.ASSETS, "dl_hdri", "kloofendal_48d_partly_cloudy_puresky_*.hdr")))
