@@ -180,3 +180,7 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   agent. FULL FINAL RENDER DOES NOT START until the board has gone to Araby.
 - Shimmer attempt 2 (micro-texture softening, in commit 3b0128a code) is still UNTESTED
   — its S1 excerpt test is the first job after the storyboard delivery.
+- FINISHER (2026-12-09 evening): Araby amended the guard rule for the shimmer gate —
+  iterate attempts 2,3,4... until it PASSES; no two-failure stop on this gate, no
+  waiting for him. Board delivered; finals follow the gate.
+  Attempt 2 test dispatched: S1 excerpt f20-49, pct50/24spp, gates on (tf-shimmer-a2).
