@@ -152,7 +152,15 @@ def build_world(cache_dir, haze=False):
     board.location = (0, -0.07, 2.2)   # S.plane already faces -Y (toward the approaching driver)
     TC.add_ink(board, 0.012)
 
-    S.motes((0, 55, 2.2), (26, 130, 4.5), 700, "#fff2d0", seed=6, emit=0.15)
+    S.motes((0, 55, 2.2), (26, 130, 4.5), 700, "#fff2d0", seed=6, emit=0.0)
+    # shimmer attempt 5 (ladder item 7 pulled forward): motes EMIT OFF. Local analysis of
+    # the attempt-4 frames: the boil floor is ~p99 25-35 even in CALM segments (full-S1
+    # anatomy), and the frame-diff shows hundreds of bright mote specks sweeping the flat
+    # sand/sky pool — 700 emissive motes parallaxing across flat pixels is enough to own
+    # the pooled p99. Motes at emit 0.15 were never a visible approved element; the
+    # geometry stays, the emission goes. (Attempts so far: 1 tex-scale 39.22 full-S1;
+    # 2 micro-normal softening 86.27 excerpt; 3 atadenoise ~82 local; 4 tiles+spec 92.16
+    # excerpt — none touched the motes.)
     # temporal-crawl control (shimmer gate): fine sand grain + leaf glints crawl under camera
     # motion and read as boil at the gate's 480p analysis. Cubic texture filtering everywhere,
     # and kill specular glints on foliage materials.

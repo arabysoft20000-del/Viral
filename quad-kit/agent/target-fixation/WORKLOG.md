@@ -223,3 +223,14 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   A = pct50/24spp excerpt (isolates the texture change);
   B = same code at pct75/24spp (measures the render-scale multiplier:
   analysis resize averages ~2.25x more pixels, BICUBIC).
+- Shimmer attempt 4 VERDICT (run 48388457482, test A pct50): p99 92.16 FAIL (motion PASS,
+  freeze 0). Test B (pct75, run 48388465194) still running at handover to finisher.
+- FINISHER analysis (local, on attempt-4 + attempt-1 frames): full-S1 anatomy (attempt-1
+  settings) — per-triplet p99 is 25-80 across the WHOLE section, calm segments included;
+  excluding the worst 30 triplets the pooled p99 is still 29.41. So there is a scene-wide
+  boil FLOOR of ~25-35, not just a swoop problem. Frame-diff of the excerpt shows hundreds
+  of bright mote specks sweeping the flat pool; temp-avg2 halves the mean (independent
+  per-frame events), spatial blur does almost nothing (they are already soft blobs).
+  Prime suspect: the 700 emissive dust motes parallaxing across flat sand/sky.
+- Shimmer attempt 5 (this commit): motes emit 0.15 -> 0.0 (ladder item 7 pulled forward
+  on this evidence). Excerpt test tf-shimmer-a5 dispatched (pct50/24spp, f20-49).
