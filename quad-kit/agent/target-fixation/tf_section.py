@@ -28,6 +28,11 @@ sc = TF.setup(SPP, PCT); sc.frame_start, sc.frame_end = F0, F1
 if TF.arg("--nodenoise", None): sc.cycles.use_denoising = False
 cam = TF.make_cam(sc)
 W = TF.build_world(CACHE)
+if TF.arg("--notufts", None) or TF.arg("--notuftshadow", None):
+    for o in bpy.data.objects:
+        if o.name.startswith(("gt", "gl")) and o.type == "MESH":
+            if TF.arg("--notufts", None): o.hide_render = True
+            else: o.visible_shadow = False
 car = TF.build_car()
 drv = TF.make_driver(PARTS, W["key"], cam, car)
 VO = os.path.join(TF.HERE, "voice.wav"); WJ = os.path.join(TF.HERE, "words.json")
