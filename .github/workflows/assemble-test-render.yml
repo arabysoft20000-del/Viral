@@ -1,0 +1,41 @@
+# TEST ONLY: makes 3 tiny dummy slices (artifacts final-s01..final-s03, 1080x1920 30 fps) and a short
+# Arabic TTS test voice (artifact test-voice) so assemble.yml can be tested end to end. Not channel content.
+name: Assemble Test Render
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Dummy slices (one continuous slow pan over a test pattern, cut in 3)
+        run: |
+          for i in 1 2 3; do
+            mkdir -p s/final-s0$i
+            T0=$(python3 -c "print(($i-1)*2.5)")
+            ffmpeg -v error -y -f lavfi -i "testsrc2=s=1600x2400:r=30:d=2.5" \
+              -vf "crop=1080:1920:x='40*(t+$T0)':y='25*(t+$T0)'" -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p s/final-s0$i/seg_s0$i.mp4
+          done
+          find s -type f
+      - name: Test voice (edge-tts ar-EG, fallback espeak-ng)
+        run: |
+          mkdir -p v
+          TXT="عارف إن مفيش ولا نقطة صفرا على شاشتك؟ قرب كده وبص كويس."
+          (python3 -m pip install --quiet edge-tts && python3 -m edge_tts --voice ar-EG-SalmaNeural --text "$TXT" --write-media v/voice_test.mp3) \
+            || (sudo apt-get install -y -qq espeak-ng >/dev/null && espeak-ng -v ar -w v/raw.wav "$TXT" && ffmpeg -v error -y -i v/raw.wav -ac 1 -b:a 48k v/voice_test.mp3)
+          ffprobe -v error -show_entries format=duration -of csv=p=0 v/voice_test.mp3
+      - uses: actions/upload-artifact@v4
+        with: { name: final-s01, path: s/final-s01/, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: final-s02, path: s/final-s02/, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: final-s03, path: s/final-s03/, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: test-voice, path: v/voice_test.mp3, retention-days: 14 }

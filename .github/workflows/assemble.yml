@@ -1,0 +1,113 @@
+# Final-video assembly on Actions (never on an agent's machine).
+# Joins the rendered slices of one render run, mixes the voice at -14 LUFS, burns Arabic captions (Cairo Black),
+# runs the gates and uploads <out_name> = final.mp4 + gates.json + contact_sheet.jpg (+ caption_check.jpg, captions.ass, words.json, gates/).
+name: Assemble
+
+on:
+  workflow_dispatch:
+    inputs:
+      render_run_id:
+        description: 'Actions run id (this repo) whose artifacts hold the rendered slices'
+        required: true
+      artifact_pattern:
+        description: 'Artifact name pattern of the slices, e.g. final-s*'
+        required: true
+        default: 'final-s*'
+      slice_glob:
+        description: 'Slice file pattern inside the artifacts (sorted naturally by artifact name, then file name)'
+        required: false
+        default: '*.mp4'
+      voice:
+        description: 'Repo path of the voice (wav/mp3), e.g. shorts/<slug>/voice/voice.wav'
+        required: true
+      words:
+        description: 'Repo path of words.json; empty = generate on the runner with faster-whisper (ar)'
+        required: false
+        default: ''
+      script:
+        description: 'Optional repo path of script.txt (only used when words is empty: whisper times mapped onto the script words)'
+        required: false
+        default: ''
+      out_name:
+        description: 'Name of the output artifact'
+        required: true
+        default: 'final'
+      allow_reencode:
+        description: 'Re-encode slices whose size/fps/codec differ (default: fail, concat must be lossless)'
+        required: false
+        default: 'false'
+      fail_on_gate:
+        description: 'Mark the run failed when a gate says FIX (artifact is uploaded either way)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: System packages (ffmpeg with libass + HarfBuzz + FriBidi)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          ffmpeg -version | head -1
+          ffmpeg -hide_banner -buildconf | grep -E "libass|libharfbuzz|libfribidi"
+      - name: Python deps
+        run: |
+          python -m pip install --quiet numpy pillow opencv-python-headless
+          if [ -z "${{ inputs.words }}" ]; then python -m pip install --quiet faster-whisper; fi
+      - name: Download slices from run ${{ inputs.render_run_id }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.render_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          pattern: ${{ inputs.artifact_pattern }}
+          path: slices
+          merge-multiple: false
+      - name: List slices
+        run: find slices -type f | sort
+      - name: Assemble + gates
+        env:
+          VOICE: ${{ inputs.voice }}
+          WORDS: ${{ inputs.words }}
+          SCRIPT: ${{ inputs.script }}
+          GLOB: ${{ inputs.slice_glob }}
+        run: |
+          EXTRA=""
+          [ "${{ inputs.allow_reencode }}" = "true" ] && EXTRA="--allow-reencode"
+          python quad-kit/agent/assemble/assemble.py --slices slices --glob "$GLOB" --voice "$VOICE" \
+            --words "$WORDS" --script "$SCRIPT" --out out $EXTRA 2>&1 | tee out.log
+          test -f out/final.mp4 && test -f out/gates.json
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Assemble: ${{ inputs.out_name }}"; echo '```json'; cat out/gates.json 2>/dev/null || echo "no gates.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload ${{ inputs.out_name }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.out_name }}
+          path: |
+            out/final.mp4
+            out/gates.json
+            out/contact_sheet.jpg
+            out/caption_check.jpg
+            out/captions.ass
+            out/words.json
+            out/gates/
+          retention-days: 14
+      - name: Gate verdict
+        if: inputs.fail_on_gate == 'true'
+        run: python -c "import json,sys; v=json.load(open('out/gates.json'))['verdict']; print('VERDICT',v); sys.exit(v!='PASS')"
