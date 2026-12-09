@@ -138,3 +138,12 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   NOTE: board v2 frames also carry shimmer fix attempt 2 (ground normal 0.9->0.3, asphalt
   bump 0.05, ground contrast down, motes dimmer) — micro-texture only, nothing the board
   approves changes if it is reverted.
+- Board v2 (run 48368813915) inspected: compensation works (aerial f0030: correct height,
+  correct seat — the rear-quarter angle occludes his body behind the roll bar, as a real
+  seated driver reads from a drone). GOOD: B11a f0975, B4 f0255, B6 f0450, B9, B12.
+  Still broken, fixed for v3: B3 interior sat at dash height (dash blurred across frame,
+  face hidden) -> raised to z 1.50-1.52 over the passenger seat; B8 from the right was
+  blocked by the windshield frame, driver out of frame, thread a red pole across the lens
+  -> driver-side front-left, aim at the eye-hand midpoint; B2 aim too far ahead (car half
+  out of frame) -> aim pulled to 4-4.6 m ahead of the car; B11b from behind-left put the
+  trunk centre-frame at the pass -> front-left tracking.
