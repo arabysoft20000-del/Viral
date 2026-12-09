@@ -245,3 +245,14 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   excerpt tests): --camlock 35 (true static floor), --fstop 1.8 and --fstop 8
   (DOF: is defocus the smoother or the noise source?). tf_section gained
   --fstop / --camlock diagnostic flags.
+- AMENDMENT (Araby, 2026-12-09 ~22:35 Cairo, BINDING — his word beats the brief): the
+  shimmer battle CLOSES after the current round. Finish the round in flight (attempt 5
+  excerpt), apply the single best evidence-supported fix that does NOT touch the
+  approved look, take ONE final measurement at final settings (the final render's own
+  gate suite), then STOP iterating on shimmer and proceed: B3 --qa -> finals -> assembly
+  -> caption check -> SFX mux -> final report — even if the closing p99 is still > 5.0.
+  Araby's judgment (backed by the analysis that much of the measured value is moving
+  soft-shading under a fast camera, which reads as natural motion on a phone): viewing
+  visibility is the real test. ONE exception: if the excerpt frames show PLAINLY VISIBLE
+  boiling/flicker to the eye, flag it in the report with the frames — never silently
+  ship visible boiling. The final report states the full shimmer history honestly.
