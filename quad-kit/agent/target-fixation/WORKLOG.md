@@ -121,3 +121,20 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   chrome + arches + seats good. One defect: headlight rings were inside the fascia (only
   the top arc poked out, reading as grab handles) — moved proud of the face (y 2.245, z 0.64).
 - Board: tf_board.py (poses lead-in ranges, renders only target frames; PLAN in-file).
+- Board v1 (run 48366572154, all 5 legs OK) inspected frame by frame. GOOD: S3 B6 f0450
+  (driver seated, wheel at chest, sweat drop), S2 B4 MCU f0255, S4 B9 f0765 (new headlights
+  read), S5 B12 f1180 pull-out, S1 B1 composition. DEFECTS fixed for board v2:
+  (1) S1 f0030 aerial: the rig builds the body along the CAMERA up axis, so high cameras
+      slid him back over the rear bench -> root_fn now compensates per frame (hips land on
+      the cushion for any camera; make_driver in tf_lib).
+  (2) _head() aimed 0.46 m in front of his real head -> corrected to (-0.42,-0.36,1.33).
+  (3) S2 B3 was an exterior front-left shot through the reflective glass (driver out of
+      frame) -> true interior slide from the passenger side.
+  (4) S3 B8 profile too wide, thread lost/black -> tighter profile (lens 38-42, aim at the
+      eye-hand midpoint), thread thicker (r 0.014) + emissive red (TF.thread_mat).
+  (5) S1 B2 camera was parked ahead of the car (empty road, no car) -> car-relative push.
+  (6) S5 B11b shot from the right put the tree trunk over the whole frame at the pass ->
+      coverage moved to the left (the gap side).
+  NOTE: board v2 frames also carry shimmer fix attempt 2 (ground normal 0.9->0.3, asphalt
+  bump 0.05, ground contrast down, motes dimmer) — micro-texture only, nothing the board
+  approves changes if it is reverted.

@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S1,S2,S3,S4,S5", "note": "board v2: plan jq compact fix"}
+{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S1,S2,S3,S4,S5", "note": "board v2: compensated seating + camera fixes"}

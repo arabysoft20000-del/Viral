@@ -39,9 +39,9 @@ THREAD = SH.thread(SEC)           # None or (f_in, f_out)
 
 thread_objs = []
 if THREAD:
-    tm = TF.P.solid_mat("tf_thread", "#c22626", rough=0.5)
+    tm = TF.thread_mat()
     for i in range(2):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.008, depth=1.0, location=(0, 0, -50))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.014, depth=1.0, location=(0, 0, -50))
         o = bpy.context.active_object; o.name = "thread%d" % i; o.data.materials.append(tm)
         o.visible_shadow = False; thread_objs.append(o)
 

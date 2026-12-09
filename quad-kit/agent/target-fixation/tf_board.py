@@ -21,7 +21,7 @@ PLAN = {   # section -> (lead-in range, target frames): the storyboard key frame
     "S2": ((160, 260), [205, 230, 255]),  # stare snap / cabin: seat+wheel / eye dart away
     "S3": ((405, 665), [450, 660]),     # B6 interior push (sweat) / B8 thread gag
     "S4": ((745, 795), [765, 792]),     # glance at the sign / the shrug
-    "S5": ((1005, 1185), [1050, 1180]),  # threading the gap / pull-out payoff
+    "S5": ((940, 1185), [975, 1050, 1180]),  # eyes leave the tree / threading the gap / pull-out
 }
 if TF.arg("--range"):
     _ra, _rb = TF.arg("--range").split("-"); F0, F1 = int(_ra), int(_rb)
@@ -47,9 +47,9 @@ SHOTS = SH.cameras(SEC)
 THREAD = SH.thread(SEC)
 thread_objs = []
 if THREAD:
-    tm = TF.P.solid_mat("tf_thread", "#c22626", rough=0.5)
+    tm = TF.thread_mat()
     for i in range(2):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.008, depth=1.0, location=(0, 0, -50))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.014, depth=1.0, location=(0, 0, -50))
         o = bpy.context.active_object; o.name = "thread%d" % i; o.data.materials.append(tm)
         o.visible_shadow = False; thread_objs.append(o)
 

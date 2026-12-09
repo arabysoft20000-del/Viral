@@ -93,14 +93,14 @@ def build_world(cache_dir, haze=False):
     if haze: S.haze((0, 60, 18), (700, 900, 38), 0.0008, "#ffedd6", 0.5)
 
     hc = "#e3d3ae"
-    gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 16.0, 0.30), ("coast_sand_03", "#c9a05e", 9.0, 0.35)],
+    gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 16.0, 0.20), ("coast_sand_03", "#c9a05e", 9.0, 0.22)],
                       haze_col=hc, haze_d=(140, 1000, 0.85))
     S.ground("ground", (190, 300), (190, 300), gz, gm,
              {"g1": lambda x, y: 0.5 + 0.5 * math.sin(x * 0.11 + 1.7) * math.cos(y * 0.07),
               "g2": lambda x, y: max(0.0, 1.0 - abs(abs(x) - 5.6) / 2.6)}, center=(0, 62))
-    far = S.ground_mat("desert_far", [("aerial_sand", "#d8b878", 26.0, 0.35)], haze_col=hc, haze_d=(200, 1500, 0.95))
+    far = S.ground_mat("desert_far", [("aerial_sand", "#d8b878", 26.0, 0.22)], haze_col=hc, haze_d=(200, 1500, 0.95))
     S.ground("ground_far", (1500, 1500), (60, 60), lambda x, y: gz(x, y) - 0.25, far, center=(0, 62))
-    hm = S.ground_mat("dunes", [("aerial_sand", "#cfa964", 14.0, 0.4)], haze_col=hc, haze_d=(200, 1500, 0.95))
+    hm = S.ground_mat("dunes", [("aerial_sand", "#cfa964", 14.0, 0.25)], haze_col=hc, haze_d=(200, 1500, 0.95))
     S.hill_ring("dunes", 0, 62, 200, 950, 55, hm, seed=7.0)
 
     # ---- the road: asphalt strip + worn edge lines + dashed centre line
@@ -152,7 +152,7 @@ def build_world(cache_dir, haze=False):
     board.location = (0, -0.07, 2.2)   # S.plane already faces -Y (toward the approaching driver)
     TC.add_ink(board, 0.012)
 
-    S.motes((0, 55, 2.2), (26, 130, 4.5), 700, "#fff2d0", seed=6, emit=0.3)
+    S.motes((0, 55, 2.2), (26, 130, 4.5), 700, "#fff2d0", seed=6, emit=0.15)
     # temporal-crawl control (shimmer gate): fine sand grain + leaf glints crawl under camera
     # motion and read as boil at the gate's 480p analysis. Cubic texture filtering everywhere,
     # and kill specular glints on foliage materials.
@@ -167,6 +167,20 @@ def build_world(cache_dir, haze=False):
                 if n.type == "BSDF_PRINCIPLED":
                     n.inputs["Specular IOR Level"].default_value = 0.0
                     n.inputs["Roughness"].default_value = 0.95
+    # shimmer fix attempt 2 (attempt 1 = texture scale/filter, p99 39.22 -> 37.25, not the
+    # cause): the boil localises to micro-surface response — localisation on the attempt-1
+    # frames showed every band hot, worst at the near ground. Sand normal maps at strength
+    # 0.9 and the fine asphalt bump crawl under any camera move at the gate's 480p analysis.
+    # Flatten the micro response; macro shading (the approved look) is unchanged.
+    for mname in ("desert", "desert_far", "dunes"):
+        m = bpy.data.materials.get(mname)
+        if m and m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == "NORMAL_MAP": n.inputs["Strength"].default_value = 0.3
+    am_ = bpy.data.materials.get("tf_asphalt")
+    if am_ and am_.use_nodes:
+        for n in am_.node_tree.nodes:
+            if n.type == "BUMP": n.inputs["Strength"].default_value = 0.05
     ok = S.one_shadow_check()
     print("WORLD BUILT one_shadow_ok=%s" % ok, flush=True)
     return dict(key=key, gz=gz, sun=s)
@@ -412,11 +426,36 @@ def pose_car(car, loc, yaw_deg, steer_deg, travel, roll=0.0, pitch=0.0):
 
 
 # ------------------------------------------------------------------ the driver
+def thread_mat():
+    """the B8 gag thread: bright red with a touch of emission so it reads against sky,
+    sand and cabin alike (plain lit red rendered near-black in the board v1 frames)."""
+    m = bpy.data.materials.new("tf_thread"); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.85, 0.08, 0.08, 1)
+    b.inputs["Roughness"].default_value = 0.5
+    try:
+        b.inputs["Emission Color"].default_value = (0.85, 0.08, 0.08, 1)
+        b.inputs["Emission Strength"].default_value = 0.45
+    except Exception:
+        pass
+    return m
+
+
 def make_driver(parts_dir, key, cam, car):
     TR.HERE = parts_dir
     root_o = car["root"]
+    HIPS_M = 2.25 * (DRIVER_H / 6.02)          # hips height above the rig root (drawer geom), m
+    CUSHION = Vector((-0.42, -0.36, 0.59))     # seat cushion top centre, car space
     def root_fn(f):
-        return root_o.matrix_world @ SEAT_LOCAL
+        # The rig builds the body from the root point along the CAMERA's up axis. With a
+        # plain anchor, high/aerial cameras tilt that axis and slide a seated driver off
+        # his seat (board v1 S1 f0030: he sat over the rear bench). Compensate per frame:
+        # return the root that lands his HIPS exactly on the cushion for the camera that
+        # will pose the frame (pose() runs after the camera is set; solve() sees a static
+        # camera, so the springs just read zero root velocity, as before).
+        q = cam.matrix_world.to_quaternion()
+        Y = q @ Vector((0, 1, 0))
+        return root_o.matrix_world @ CUSHION - Y * HIPS_M
     t = TR.Toon("driver", "driver", DRIVER_H, key, cam, seed=3, root=root_fn)
     gl, gr = car["grips"]["gripL"], car["grips"]["gripR"]
     pl, pr = car["plants"]["footL"], car["plants"]["footR"]
