@@ -285,3 +285,9 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   24spp) and --nodenoise + --tdenoise. tf_section gained --nodenoise.
   NOTE: excerpt p99 ~= 2.35x the full-section p99 (39.22 full vs ~92 excerpt
   at their respective codes) — the excerpt is the worst 30 frames of B1.
+- B1 tilt reference (confirmed via parent, 2026-12-09): Araby's reference video is
+  Mr Quad's own breakdown of this exact free skill (rick-style-short) — it shows the
+  kit's own files (SKILL.md, shimmer.py, gate.py, motion_check.py) and a wall of
+  shorts made with it. In ALL of the tool's own output the character card is
+  presented face-to-camera at near-eye-level; the card is never filmed steeply from
+  above. The B1 card tilt therefore follows the tool's own presentation convention.
