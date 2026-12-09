@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_stills.py", "args": "--out out --pct 50 --samples 32 --nohaze 1 --only e_car_detail,c_tree_close,f_cockpit,b_tree_ahead", "name": "tf-carstills", "drawer": "false", "gates": "false"}
+{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S1,S2,S3,S4,S5"}

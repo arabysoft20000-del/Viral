@@ -173,8 +173,12 @@ def build_world(cache_dir, haze=False):
 
 
 # ------------------------------------------------------------------ the car
-SEAT_LOCAL = Vector((-0.42, -0.30, 0.34))     # floor point under the driver's seat (car space)
-WHEEL_C = Vector((-0.42, 0.52, 1.03))         # steering wheel centre (car space)
+SEAT_LOCAL = Vector((-0.42, -0.36, -0.064))   # rig root anchor: hips (2.25 head units = 0.654 m
+# above the root) land exactly ON the seat cushion (top z 0.59, centre y -0.38). The old anchor
+# (floor point z 0.34) put his pelvis 0.40 m ABOVE the cushion — he stood in the footwell
+# instead of sitting (Araby's note, 2026-12-09). Legs still plant on the pedals, arms on the wheel.
+WHEEL_C = Vector((-0.42, 0.48, 1.16))         # steering wheel centre (car space) — raised from
+# z 1.03 (half-buried behind the dash top 1.10) to chest height 1.16, closer to the driver
 
 
 def _glass_mat():
@@ -315,11 +319,14 @@ def build_car():
 
     # ---- lights: chrome-ring headlights with lamp lenses, red tail strip
     for sd in (-1, 1):
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.105, minor_radius=0.018, location=(sd * 0.60, 2.16, 0.80))
+        # rings sit PROUD of the fascia face (y 2.23) at fascia mid-height — the first
+        # version had them at y 2.16 / z 0.80, inside the fascia box, so only the top arc
+        # poked out of the hood line and read as grab handles (car stills run 48365230204)
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.105, minor_radius=0.018, location=(sd * 0.60, 2.245, 0.64))
         ring = bpy.context.active_object; ring.name = "hl_ring"; ring.parent = root
         ring.matrix_parent_inverse = Matrix.Identity(4); ring.rotation_euler = (math.radians(90), 0, 0)
         ring.data.materials.append(chrome)
-        bpy.ops.mesh.primitive_circle_add(radius=0.10, location=(sd * 0.60, 2.155, 0.80))
+        bpy.ops.mesh.primitive_circle_add(radius=0.10, location=(sd * 0.60, 2.25, 0.64))
         lens = bpy.context.active_object; lens.name = "hl_lens"; lens.parent = root
         lens.matrix_parent_inverse = Matrix.Identity(4); lens.rotation_euler = (math.radians(90), 0, 0)
         lens.data.materials.append(lamp)
@@ -330,11 +337,11 @@ def build_car():
 
     # steering: column + steer group (tilted toward the driver) with grip empties
     mb5 = P.MB()
-    P.tube(mb5, (-0.42, 0.80, 0.94), (-0.42, 0.56, 1.02), 0.028, mi=0)
+    P.tube(mb5, (-0.42, 0.82, 1.01), (-0.42, 0.53, 1.13), 0.028, mi=0)
     mb5.build("column", [darkm], root, sharp=40)
     steer = bpy.data.objects.new("steer", None); bpy.context.scene.collection.objects.link(steer)
     steer.parent = root; steer.matrix_parent_inverse = Matrix.Identity(4)
-    steer.location = WHEEL_C; steer.rotation_euler = (math.radians(-24), 0, 0)
+    steer.location = WHEEL_C; steer.rotation_euler = (math.radians(-30), 0, 0)
     steer_spin = bpy.data.objects.new("steer_spin", None); bpy.context.scene.collection.objects.link(steer_spin)
     steer_spin.parent = steer; steer_spin.matrix_parent_inverse = Matrix.Identity(4)
     bpy.ops.mesh.primitive_torus_add(major_radius=0.19, minor_radius=0.020, location=(0, 0, 0))

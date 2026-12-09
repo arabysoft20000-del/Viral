@@ -101,3 +101,23 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   chrome-ring headlights with lamp lenses. Rig anchors UNCHANGED (SEAT_LOCAL, WHEEL_C, grips,
   plants, wheel centres). Also fixed: pose_car's car["spin"] now really is steer_spin (the old
   code returned the last wheel spin, so the steering wheel never visually turned).
+
+## Araby notes round 2 (voice call, 2026-12-09 ~19:45 Cairo) — recorded by successor
+- DRIVER'S LOOK LOCKED as drawn/rigged ("هو شكله كويس مفيش مشاكل") — no restyle, ever.
+- Only two open fixes, both in the cabin, spotted by Araby in the char-test frame:
+  (a) steering wheel wrong in the cabin; (b) driver not actually seated on the seat.
+- STORYBOARD STEP (welcomed by Araby, PRIORITY — he is waiting for it): after the two
+  fixes, send a storyboard of key frames (>=1 per section S1-S5, labelled) BEFORE any
+  full final render. Finals start only after the board goes to him.
+- FIX (b) seating: rig math found it — hips sit 2.25 head units x u 0.2907 = 0.654 m above
+  the root anchor; old SEAT_LOCAL z 0.34 (floor) put his pelvis at z 0.994, i.e. 0.40 m
+  ABOVE the cushion (top 0.59): he stood in the footwell. New SEAT_LOCAL (-0.42,-0.36,-0.064)
+  puts hips exactly on the cushion; head centre lands z 1.333, matching the shot data's
+  aim height 1.32 (the shots were designed for a seated driver all along).
+- FIX (a) wheel: centre raised z 1.03 -> 1.16 (dash top is 1.10: the wheel was half-buried
+  behind the dash), y 0.52 -> 0.48 (closer), tilt -24 -> -30 deg, column re-aimed. Grips are
+  children of steer_spin, so the driver's hands follow automatically.
+- Car stills (run 48365230204) inspected: fresnel glass reads as real glass, clearcoat +
+  chrome + arches + seats good. One defect: headlight rings were inside the fascia (only
+  the top arc poked out, reading as grab handles) — moved proud of the face (y 2.245, z 0.64).
+- Board: tf_board.py (poses lead-in ranges, renders only target frames; PLAN in-file).
