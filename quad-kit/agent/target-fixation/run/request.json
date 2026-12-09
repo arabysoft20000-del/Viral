@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_section.py", "args": "--section S2 --out out --parts out/parts --pct 50 --samples 24 --qa 1", "name": "tf-qa-s2-b3", "drawer": "true", "gates": "true", "note": "QA stills S2: film B3 verification (f205 stare, f230, f255)"}
+{"script": "quad-kit/agent/target-fixation/tf_section.py", "args": "--section S1 --out out --parts out/parts --pct 50 --samples 24 --frames 20-49 --nodenoise 1", "name": "tf-shimmer-t-raw", "drawer": "true", "gates": "true", "note": "diagnostic: denoiser OFF raw 24spp, S1 excerpt f20-49"}
