@@ -75,20 +75,10 @@ def gz(x, y):
     return base + dune
 
 
-def _sign_texture(path):
-    """painted warning board: cream board, red border, a black tree + '!' (PIL, our own art)"""
-    from PIL import Image, ImageDraw
-    im = Image.new("RGB", (512, 384), (238, 228, 200)); d = ImageDraw.Draw(im)
-    d.rectangle([10, 10, 502, 374], outline=(178, 32, 26), width=22)
-    d.polygon([(256, 60), (170, 190), (225, 190), (150, 290), (362, 290), (287, 190), (342, 190)], fill=(30, 60, 30))
-    d.rectangle([244, 280, 268, 330], fill=(90, 60, 35))
-    d.ellipse([380, 250, 412, 282], fill=(178, 32, 26)); d.rectangle([390, 292, 402, 322], fill=(178, 32, 26))
-    rng = random.Random(4)
-    for _ in range(2600):
-        x, y = rng.uniform(0, 512), rng.uniform(0, 384)
-        v = rng.randint(-16, 16); c = tuple(max(0, min(255, q + v)) for q in (238, 228, 200))
-        d.point((x, y), fill=c)
-    im.save(path); return path
+def _sign_texture(path=None):
+    """painted warning board (cream, red border, tree + '!') — pre-painted with PIL and
+    committed as sign_board.png next to this file (Blender's python has no PIL)."""
+    return os.path.join(HERE, "sign_board.png")
 
 
 def build_world(cache_dir):
