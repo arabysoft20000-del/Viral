@@ -147,3 +147,9 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   -> driver-side front-left, aim at the eye-hand midpoint; B2 aim too far ahead (car half
   out of frame) -> aim pulled to 4-4.6 m ahead of the car; B11b from behind-left put the
   trunk centre-frame at the pass -> front-left tracking.
+- Board v3 (run 48370443915): B3 interior now works (f0205 cockpit MS: driver, wheel,
+  hand on wheel, tree ahead). B2 works (car + tree ahead). B8 v3 failed differently: the
+  front-left angle looks through the fresnel windshield at grazing incidence — the glass
+  mirrors the sign/sky and the driver vanishes -> v4 shoots B8 from the left-rear (open
+  side, no glass in the line). B11b v3: the pass read (car threads the gap) but too
+  close/cropped -> v4 pulls back and widens (lens 28-30).
