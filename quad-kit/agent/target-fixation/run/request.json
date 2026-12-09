@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_section.py", "args": "--section S2 --out out --parts out/parts --pct 50 --samples 24 --frames 317-370", "name": "tf-shimmer-s2-b5", "drawer": "true", "gates": "true", "note": "section probe: S2 B5 tracking excerpt f317-370 at final settings"}
+{"script": "quad-kit/agent/target-fixation/tf_section.py", "args": "--section S4 --out out --parts out/parts --pct 50 --samples 24 --frames 824-880", "name": "tf-shimmer-s4-b10", "drawer": "true", "gates": "true", "note": "section probe: S4 B10 interior excerpt f824-880 at final settings"}
