@@ -93,7 +93,7 @@ def build_world(cache_dir, haze=False):
     if haze: S.haze((0, 60, 18), (700, 900, 38), 0.0008, "#ffedd6", 0.5)
 
     hc = "#e3d3ae"
-    gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 7.0, 0.45), ("coast_sand_03", "#c9a05e", 3.0, 0.6)],
+    gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 16.0, 0.30), ("coast_sand_03", "#c9a05e", 9.0, 0.35)],
                       haze_col=hc, haze_d=(140, 1000, 0.85))
     S.ground("ground", (190, 300), (190, 300), gz, gm,
              {"g1": lambda x, y: 0.5 + 0.5 * math.sin(x * 0.11 + 1.7) * math.cos(y * 0.07),
@@ -153,6 +153,20 @@ def build_world(cache_dir, haze=False):
     TC.add_ink(board, 0.012)
 
     S.motes((0, 55, 2.2), (26, 130, 4.5), 700, "#fff2d0", seed=6, emit=0.3)
+    # temporal-crawl control (shimmer gate): fine sand grain + leaf glints crawl under camera
+    # motion and read as boil at the gate's 480p analysis. Cubic texture filtering everywhere,
+    # and kill specular glints on foliage materials.
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        for n in m.node_tree.nodes:
+            if n.type == "TEX_IMAGE":
+                try: n.interpolation = "Cubic"
+                except Exception: pass
+        if "leaf" in m.name.lower() or "leaves" in m.name.lower():
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    n.inputs["Specular IOR Level"].default_value = 0.0
+                    n.inputs["Roughness"].default_value = 0.95
     ok = S.one_shadow_check()
     print("WORLD BUILT one_shadow_ok=%s" % ok, flush=True)
     return dict(key=key, gz=gz, sun=s)
