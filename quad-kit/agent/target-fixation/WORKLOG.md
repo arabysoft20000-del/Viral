@@ -1,0 +1,53 @@
+# WORKLOG — «تثبيت النظر على الهدف» (target fixation), Viral fork, branch agent/morgathia
+
+Coordinator notes for Phases 3–7 (autonomous run, Araby's order 2026-12-09: gates are the
+judge; stop only if the same gate fails twice after fixes, or a hard blocker).
+
+## Fixed facts
+- Voice: voice.wav, 39.73 s, 116 words, UNTOUCHED. words.json = his timings 1:1.
+- Beat clock: f = round(s*30)+1, T0=0. Film = f1–1212 (40.4 s). Duration ~40 s is BY
+  ARABY'S DECISION (ignore 55–67 s rules).
+- Sections: S1 f1–119, S2 f120–370, S3 f371–744, S4 f745–941, S5 f942–1212.
+- Driver: driver.json (Morgathia's spec), drawn by quad-kit/agent/drawer, rig = kit toonrig
+  with toonrig.HERE -> drawer output. Height 1.75 m.
+- Render: 1080x1920, 30 fps, ACES 1.3, Cycles seed 0, OIDN, no adaptive, no mblur (Cycles).
+- Assembly: assemble.yml with artifacts final-s01..s05, voice + words.json from this folder,
+  out_name=target-fixation-final.
+
+## World plan (Phase 3)
+- Desert road along +Y, straight (road centre x=0, width 7.4 m asphalt strip y −60..200).
+- Hero tree (PH island_tree_02) MID-ROAD at (0.6, 75). Roadside sign at (5.6, 61) for B9.
+- Car lane x=+1.7 (tree is to his LEFT-front). B3 swerve right (x→2.3); drift back to x≈0.75
+  (B5–B10); B11 look at the LEFT gap, steer to x=−1.6, pass tree (dist ≥2.2 m); B12 away.
+- Car: code-built convertible roadster (red), driver left seat x=−0.42, steering wheel with
+  grip empties (grab targets), foot plant empties on floor/pedals. Convertible = driver fully
+  visible in exterior shots, no roof occlusion.
+- Sky: kloofendal_48d_partly_cloudy_puresky (2k in CI), sun_az −50 recipe from kit road set,
+  sun el 38, 8.0, #fff2dc, bounce_fill 0.4, haze, dust motes. one_shadow_check must print OK.
+- Ground: near heightfield 170x280 @1 m + far disc; ground_mat layers aerial_sand +
+  coast_sand_03 (g1 patches, g2 near-road darker sand). Dune hill_ring r0 180 r1 900 h 55.
+- Dressing: boulders/rocks (PH), dry branches, sparse dry grass at verges, power poles x=−8.5
+  every 45 m (parallax), 5 background PH trees off-road.
+
+## Shots (13)
+- S1: A f1–60 aerial WS push to tracking; B f61–119 front-side push, tree ahead.
+- S2: B3 f120–239 interior slide (wheel yank f127+, stare snap f205); B4 f240–316 MCU eye
+  darts (away f252, back f282, again f295+); B5 f317–370 exterior side tracking, veer.
+- S3: B6 f371–522 interior slow push (sweat f432, wheel creep f440–500); B7 f523–592 calm
+  wide pull (car+tree+gap); B8 f593–744 profile interior + RED THREAD gag (in f621, hand
+  pulled f680–720).
+- S4: B9 f745–823 exterior front 3/4, glance at sign f765, shrug f790–815; B10 f824–941
+  front push-in, eye+hand one gesture f913.
+- S5: B11a f942–1014 interior MCU (eyes leave tree f965, hold on gap); B11b f1015–1073
+  exterior tracking, threads the gap, passes tree; B12 f1074–1212 pull-out to aerial.
+
+## Camera-gate strategy (pooled over the whole film)
+- median speed target ~0.065 fw/s: most shots are tracking/push moves (background streams).
+- p90 ≥ 0.35: fast segments in B1 swoop, B2 push, B10, B11b pass, B12 pull start.
+- pull-out 16–24% (194–291 f): B7 slow pull (70 f) + B12 pull-out (139 f) + gentle pulls in
+  B9/B5 tails. Zoom < −5 %/s must actually register — verify per-section with camera_measure.
+- Lipsync: driver.speak() over the whole VO (Arabic words -> per-word "a" shapes + loudness
+  envelope from voice.wav; gain 0.8). He narrates his own story.
+
+## Log
+- (start) Phase 3: writing tf_lib.py (world + car), tf_stills.py, workflow tf.yml.
