@@ -16,10 +16,13 @@ PCT = int(TF.arg("--pct", "40")); SPP = int(TF.arg("--samples", "12"))
 CACHE = os.path.join(OUT, "cache"); os.makedirs(CACHE, exist_ok=True)
 FR = os.path.join(OUT, "frames"); os.makedirs(FR, exist_ok=True)
 t0 = time.time()
-F0, F1 = SH.RANGES[SEC]
+SEC0, SEC1 = SH.RANGES[SEC]
+F0, F1 = SEC0, SEC1
 fr = TF.arg("--frames", None)
 if fr: F0, F1 = int(fr.split("-")[0]), int(fr.split("-")[1])
 FRAMES = list(range(F0, F1 + 1))
+if TF.arg("--qa", None):
+    FRAMES = list(SH.QA_FRAMES[SEC]); F0, F1 = FRAMES[0], FRAMES[-1]
 
 sc = TF.setup(SPP, PCT); sc.frame_start, sc.frame_end = F0, F1
 cam = TF.make_cam(sc)
@@ -27,7 +30,7 @@ W = TF.build_world(CACHE)
 car = TF.build_car()
 drv = TF.make_driver(PARTS, W["key"], cam, car)
 VO = os.path.join(TF.HERE, "voice.wav"); WJ = os.path.join(TF.HERE, "words.json")
-drv.speak([(0.0, 39.73)], -(F0 - 1) / 30.0, WJ, VO, fps=30, nf=F1, gain=0.85)
+drv.speak([(0.0, 39.73)], -(SEC0 - 1) / 30.0, WJ, VO, fps=30, nf=SEC1, gain=0.85)
 for f, kv in SH.ACTING[SEC]: drv.key(f, **kv)
 drv.solve(FRAMES)
 FACES = TF.paint_faces(PARTS, [drv], FRAMES)   # system python3 (PIL), not Blender's python
@@ -76,10 +79,41 @@ for f in FRAMES:
         for o in thread_objs: o.hide_render = not on
         if on:
             bpy.context.view_layer.update()
-            eye = _eye_world(f); hand = drv.hands["R"].matrix_world.translation.copy()
-            mid = (eye + hand) / 2 + Vector((0, 0, -0.05))
-            _seg(thread_objs[0], eye, mid); _seg(thread_objs[1], mid, hand)
+            # Visual QA (b): the old eye->mid->hand path dropped straight down the
+            # centre of his face (over nose, through mouth — read as piercing). Route
+            # it OUT along his gaze first: anchor at the eye's edge on the steering-
+            # hand side, step forward off the face, then angle to the hand.
+            q, X, Y, Z = drv.frame_axes(f)
+            hand = drv.hands["R"].matrix_world.translation.copy()
+            hc = drv.o_face.matrix_world.translation
+            side = 1.0 if (hand - hc).dot(X) >= 0 else -1.0
+            eye = _eye_world(f) + X * (0.14 * drv.u * side)
+            gaze = eye + Z * (0.22 * drv.u) + X * (0.10 * drv.u * side) - Y * (0.02 * drv.u)
+            _seg(thread_objs[0], eye, gaze); _seg(thread_objs[1], gaze, hand)
     sc.render.filepath = os.path.join(FR, "f%04d" % f)
     bpy.ops.render.render(write_still=True)
     if (f - F0) % 60 == 0: print("frame", f, "%.1fs" % (time.time() - t0), flush=True)
+
+if TF.arg("--tdenoise", None):
+    # Shimmer attempt 3 (kit S09 finals pipeline, references/world.md): temporal
+    # denoise of the RENDERED frames with ffmpeg atadenoise, applied per shot
+    # segment so it never smears across a hard cut. The filtered frames REPLACE
+    # the raw ones in out/frames — what the gate measures is what ships.
+    import subprocess as _sp, shutil as _sh
+    ATA = "atadenoise=0a=0.03:0b=0.06:1a=0.03:1b=0.06:2a=0.03:2b=0.06:s=7"
+    TD = os.path.join(OUT, "frames_td"); os.makedirs(TD, exist_ok=True)
+    done = []
+    for (a, b, _e, _ff) in SHOTS:
+        lo, hi = max(a, FRAMES[0]), min(b, FRAMES[-1])
+        if hi - lo < 2: continue
+        _sp.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-start_number", str(lo),
+                 "-i", os.path.join(FR, "f%04d.png"),
+                 "-vf", "format=gbrp16le,%s,format=rgb48le" % ATA,
+                 "-start_number", str(lo), os.path.join(TD, "f%04d.png")], check=True)
+        done.extend(range(lo, hi + 1))
+        print("tdenoise segment %d-%d ok" % (lo, hi), flush=True)
+    for f in done:
+        _sh.move(os.path.join(TD, "f%04d.png" % f), os.path.join(FR, "f%04d.png" % f))
+    os.rmdir(TD)
+    print("TDENOISE DONE %d frames" % len(done), flush=True)
 print("SECTION %s DONE %d frames %.1fs" % (SEC, len(FRAMES), time.time() - t0), flush=True)

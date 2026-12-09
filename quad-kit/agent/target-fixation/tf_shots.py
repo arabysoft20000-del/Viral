@@ -88,27 +88,38 @@ def _raw_cameras(sec):
             (1, 60, [(1, (13, -38, 20), rel(0, 1.5, 0.3), 26),
                      (30, (9.5, -25, 12), rel(0, 1.0, 0.3), 30),
                      (60, (6.5, -13.5, 6.5), rel(0, 0.5, 0.3), 34)], lambda f: C(f)),
-            # B2: the looming tree, a real push (start farther, end closer), focus on the tree
+            # B2: a real push (start farther, end closer). Camera audit R1: focus on the
+            # CAR, not _tree_top — the tree is ~174 deg off-axis and never in this frame;
+            # tree focus put the car inside the near focus limit for the back half.
+            # R6: mid key 86 -> 76 so the stop lands before "شجرة" (f80).
             (61, 119, [(61, rel(6.2, 16.0, 3.2), rel(0.2, 4.6, 1.1), 30),
-                       (86, rel(5.2, 13.5, 2.8), rel(0.2, 4.3, 1.1), 33),
-                       (119, rel(4.4, 11.5, 2.4), rel(0.2, 4.0, 1.1), 36)], _tree_top),
+                       (76, rel(5.2, 13.5, 2.8), rel(0.2, 4.3, 1.1), 33),
+                       (119, rel(4.4, 11.5, 2.4), rel(0.2, 4.0, 1.1), 36)], lambda f: C(f)),
         ]
     if sec == "S2":
         return [
+            # B3 interior slide. Camera audit R3: inserted f193 key so the move LANDS
+            # 12 f before the stare snap "اتسمرت" (f205) instead of sliding through it.
             (120, 239, [(120, rel(0.55, -0.05, 1.52), H, 30),
                         (160, rel(0.48, 0.25, 1.51), H, 32),
-                        (239, rel(0.42, 0.45, 1.50), H, 34)], H),
-            (240, 316, [(240, rel(-1.05, 1.15, 1.5), rel(-0.42, 0.1, 1.34), 38),
-                        (316, rel(-0.92, 1.0, 1.48), rel(-0.42, 0.12, 1.36), 42)], H),
+                        (193, rel(0.44, 0.38, 1.505), H, 34),
+                        (239, rel(0.40, 0.52, 1.50), H, 34)], H),
+            # B4 eyes MCU. Visual QA (c): board frame put his chin at ~78-80% (inside the
+            # 70% caption band) — pulled back + widened so the lower face clears the band.
+            (240, 316, [(240, rel(-1.30, 1.42, 1.56), rel(-0.42, 0.08, 1.35), 33),
+                        (316, rel(-1.16, 1.26, 1.53), rel(-0.42, 0.10, 1.36), 35)], H),
             (317, 370, [(317, rel(6.8, -3.0, 1.7), rel(0, 2, 0.9), 30),
                         (370, rel(6.4, -1.0, 1.6), rel(0, 3, 0.9), 32)], lambda f: C(f) + Vector((0, 1, 0.8))),
         ]
     if sec == "S3":
         return [
-            (371, 522, [(371, rel(-1.6, 2.0, 1.55), rel(-0.4, 0.1, 1.3), 30),
-                        (450, rel(-1.15, 1.45, 1.5), rel(-0.42, 0.1, 1.33), 35),
-                        (522, rel(-0.88, 1.05, 1.47), rel(-0.42, 0.1, 1.35), 40)], H),
-            (523, 592, [(523, (-13.5, 44, 5.2), (0.4, 64, 1.2), 26),
+            # B6: aim nudged down 0.03 (visual QA minor: wheel rim grazed the caption band)
+            (371, 522, [(371, rel(-1.6, 2.0, 1.55), rel(-0.4, 0.1, 1.27), 30),
+                        (450, rel(-1.15, 1.45, 1.5), rel(-0.42, 0.1, 1.30), 35),
+                        (522, rel(-0.88, 1.05, 1.47), rel(-0.42, 0.1, 1.32), 40)], H),
+            # B7 wide pull. Camera audit R2(b): key1 moved closer so the pull rate
+            # registers (zoom -11 -> -14.7%/s) for the pooled pull-out quota.
+            (523, 592, [(523, (-11.8, 45.5, 4.7), (0.4, 64, 1.2), 26),
                         (592, (-16.5, 41, 6.4), (0.4, 65, 1.2), 24)], lambda f: C(f) + Vector((0, 4, 0.6))),
             (593, 744, [(593, rel(-1.60, 1.35, 1.52), rel(-0.42, 0.05, 1.27), 36),
                         (670, rel(-1.52, 1.28, 1.50), rel(-0.42, 0.05, 1.28), 37),
@@ -116,16 +127,24 @@ def _raw_cameras(sec):
         ]
     if sec == "S4":
         return [
-            (745, 823, [(745, rel(5.6, 9.5, 2.3), rel(0, 0.5, 0.9), 30),
-                        (823, rel(5.2, 8.6, 2.15), rel(0, 0.6, 0.9), 31)], lambda f: C(f) + Vector((0, 1, 0.8))),
+            # B9 sign beat. Visual QA (d): the old front-right camera left the roadside
+            # sign ~25 deg off-axis = out of frame for the f763-782 glance. Camera moved
+            # front-LEFT, aimed right of the car so the sign reads behind it; camera
+            # audit R2(a) folded in: the move is now a gentle PULL (lens/dist) toward
+            # the pooled pull-out quota instead of the old +5.4%/s push.
+            (745, 823, [(745, rel(-6.4, 10.5, 2.5), rel(1.4, 1.0, 1.05), 27),
+                        (823, rel(-8.2, 13.4, 3.1), rel(1.3, 1.0, 1.0), 25)], lambda f: C(f) + Vector((0, 1, 0.8))),
+            # B10: camera audit R4 — key2 stop 890 -> 901, lands 12 f before the
+            # "حتة واحدة" eye+hand gesture (f913) instead of 23 f.
             (824, 941, [(824, rel(-3.4, 6.8, 1.85), rel(-0.3, 0.2, 1.15), 30),
-                        (890, rel(-2.7, 5.2, 1.7), rel(-0.35, 0.2, 1.22), 33),
+                        (901, rel(-2.7, 5.2, 1.7), rel(-0.35, 0.2, 1.22), 33),
                         (941, rel(-2.15, 4.1, 1.62), rel(-0.4, 0.15, 1.28), 36)], H),
         ]
     if sec == "S5":
         return [
-            (942, 1014, [(942, rel(-1.1, 1.25, 1.52), rel(-0.42, 0.1, 1.34), 38),
-                         (1014, rel(-0.98, 1.1, 1.5), rel(-0.42, 0.1, 1.35), 40)], H),
+            # B11a: aim nudged down 0.03 (visual QA minor: wheel rim grazed the band)
+            (942, 1014, [(942, rel(-1.1, 1.25, 1.52), rel(-0.42, 0.1, 1.31), 38),
+                         (1014, rel(-0.98, 1.1, 1.5), rel(-0.42, 0.1, 1.32), 40)], H),
             (1015, 1073, [(1015, rel(-5.6, 2.6, 2.10), rel(-0.2, 0.6, 0.85), 28),
                           (1073, rel(-5.2, 3.8, 1.95), rel(-0.2, 0.6, 0.85), 30)], lambda f: C(f) + Vector((0, 1, 0.8))),
             (1074, 1212, [(1074, rel(5.2, 3.5, 1.8), rel(0, 2, 0.9), 32),
@@ -187,3 +206,8 @@ ACTING = {
 
 def thread(sec):
     return (615, 744) if sec == "S3" else None
+
+
+# stills for QA verification of the film cameras (tf_section.py --qa)
+QA_FRAMES = {"S1": [61, 90, 119], "S2": [205, 230, 255], "S3": [450, 680],
+             "S4": [765, 790], "S5": [975]}

@@ -184,3 +184,25 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   iterate attempts 2,3,4... until it PASSES; no two-failure stop on this gate, no
   waiting for him. Board delivered; finals follow the gate.
   Attempt 2 test dispatched: S1 excerpt f20-49, pct50/24spp, gates on (tf-shimmer-a2).
+- FINISHER round (2026-12-09 late): three agent inputs folded in BEFORE finals.
+  (1) Shimmer research: attempt 3 = kit S09 atadenoise post-pass (world.md:294);
+      attempt 4 = specular kill on ground/asphalt; 5 = spp 32; 7 = motes emit 0.
+      Attempts 6/8 (f-stop, haze) change the approved look — A/B + report only.
+  (2) Visual QA fixes (camera-level only): B4 widened/pulled back (chin clears the
+      70% caption band); B9 camera moved front-left aimed right of the car (sign
+      now reads; was ~25 deg off-axis); B8 thread re-routed OUT along the gaze
+      (eye-edge anchor on the hand side + forward step) instead of down his face;
+      B6/B11a aim -0.03 (wheel rim vs band). B3-seated board frame was a
+      diagnostic through-glass angle — the FILM B3 shot gets verified via --qa
+      stills (f205/f230) before finals.
+  (3) Camera audit fixes: R1 B2 focus tree->car (tree is off-axis, never in
+      frame; flag for the report: B2 as keyed shows the approaching car, the
+      tree reveal is NOT in B2); R2 pull-out: B7 key1 closer (zoom -14.7%/s) +
+      B9 reframed as a gentle pull (was a push) -> pooled estimate ~17.5-18%;
+      R3 B3 lands at f193 (12 f before the f205 stare); R4 B10 key2 890->901
+      (12 f before the f913 gesture); R6 B2 mid key 86->76. Median contingencies
+      NOT pre-applied (measure S3 first).
+  Code: tf_shots.py (cameras + QA_FRAMES), tf_section.py (--qa stills mode,
+  speak offset fixed to the section's true start, thread re-route, --tdenoise
+  post-pass per shot segment so cuts never smear). SFX (Araby confirmed):
+  light CC0 foley, post-assembly mux, voice untouched — after picture locks.
