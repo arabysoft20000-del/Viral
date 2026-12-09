@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_char_test.py", "args": "--out out --parts out/parts --pct 40 --samples 16", "name": "tf-char-test", "drawer": "true", "gates": "true"}
+{"script": "quad-kit/agent/target-fixation/tf_char_test.py", "args": "--out out --parts out/parts --pct 40 --samples 16", "name": "tf-char-test2", "drawer": "true", "gates": "true"}
