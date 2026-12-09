@@ -64,3 +64,18 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   closer to the reference; distance haze still comes from ground_mat's _haze_mix.
   Budget: previews pct40/12spp ~7 s/f; finals pct50/24spp ~22 s/f (S3 374 f ≈ 2.3 h, fits
   the 350 min job timeout; sections run as parallel matrix legs of one run for assembly).
+- Phase 4 (runs 48343593426 fail, 48344599268 fail, 48345081599 OK): driver draws, rigs and
+  ACTS — face strip inspected: neutral grin / talk / look (pupils shift) / shock all read in
+  the kit style; hands stay on the wheel; motion_check PASS, freeze 0. Two kit traps fixed:
+  (1) mo_teeth must be keyed once or toonrig.solve() KeyErrors; (2) face painting must run
+  under system python3 (PIL) — Blender's own python has no PIL (sys.executable is wrong).
+  Fixes after inspection: windshield glass pane REMOVED (alpha pane + DOF = huge blurred
+  slab in front of the driver; posts alone read fine); dry branches moved to |x| 12..42
+  (near-road ones read as black worms behind the cockpit).
+  SHIMMER at pct40/16spp: FLAT-AREA p99 27.45 vs limit 5.0 FAIL — suspected OIDN boil at low
+  spp (motes are static, seed fixed). Test running: S1 at final settings pct50/24spp
+  (run 48351281804) doubles as the shimmer verdict; S3 content preview at pct40/16spp
+  (run 48351324873) validates the thread gag + B7/B8 framings.
+- Workflow upgraded: request.json supports "matrix": "S1,..." (parallel legs, one run id)
+  and "final": "true" (lanczos upscale to 1080x1920 seg.mp4, full gates on the runner,
+  sample jpgs every 30th frame, frames/parts trimmed; artifact named final-s01..s05).
