@@ -1,5 +1,9 @@
 # Phase 1 — Story: Target Fixation (تثبيت النظر على الهدف)
 
+APPROVED by Araby 2026-12-09 ("اعتماد"). Remaining Phase 1 input: his voice
+take of this script, 55-67 s, one take; words.json is made from it on the
+runner (assemble words.py / cartoon-daily words.py) and locks Phase 2 frames.
+
 - Script: script.txt — 147 Arabic words (target 145-160), one narrator ("he"
   only, no real names), hook in the first sentence, "شايف،" turn, escalation
   (the tree grows, three seconds left), the phenomenon named, the lesson,
