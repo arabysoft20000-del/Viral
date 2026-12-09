@@ -5,9 +5,12 @@
   (the tree grows, three seconds left), the phenomenon named, the lesson,
   payoff on the last word. Structure per SKILL.md Phase 1.
 - Sources + originality: SOURCES.md.
-- Cast (from characters/specs/ only): the driver = br_guy ("Cal": average
-  build, messy brown hair, rust-red flannel under a navy work jacket) — an
-  ordinary man, drawn by quad-kit/agent/drawer into the kit rig format.
+- Cast: the driver is a NEW spec drawn by Morgathia at Araby's word
+  (2026-12-09: "draw an ordinary driver") — driver.json in this folder:
+  an ordinary man in his early thirties, medium build, short black hair,
+  plain ballcap, light stubble, teal t-shirt, dark jeans. It resolves
+  cleanly through the drawer's own spec reader (spec.py). The 52 house
+  specs stay untouched; br_guy is no longer the pick.
 - Gate (SKILL.md Phase 1): Araby approves the script, then the voice take
   (55-67 s, one take, untouched). Word timings (words.json) come from the
   approved take via cartoon-daily/tools/words.py and become the beat clock
