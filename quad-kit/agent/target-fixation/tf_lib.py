@@ -293,7 +293,9 @@ def make_driver(parts_dir, key, cam, car):
     t.grab["R"] = lambda f: gr.matrix_world.translation.copy()
     t.plant["L"] = lambda f: pl.matrix_world.translation.copy()
     t.plant["R"] = lambda f: pr.matrix_world.translation.copy()
-    t.key(1, gL=1.0, gR=1.0, pL=1.0, pR=1.0, fL=1.0, fR=1.0)
+    # mo_teeth must be keyed once: it is in FAST_T but not in toonrig.DEF, and solve()'s
+    # lipsync block reads V["mo_teeth"] (KeyError otherwise — found in the phase 4 test run)
+    t.key(1, gL=1.0, gR=1.0, pL=1.0, pR=1.0, fL=1.0, fR=1.0, mo_teeth=0.0)
     return t
 
 
