@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_section.py", "args": "--section S1 --frames 20-49 --out out --parts out/parts --pct 50 --samples 24", "name": "tf-shimtest", "drawer": "true", "gates": "true"}
+{"script": "quad-kit/agent/target-fixation/tf_stills.py", "args": "--out out --pct 50 --samples 32 --nohaze 1 --only e_car_detail,c_tree_close,f_cockpit,b_tree_ahead", "name": "tf-carstills", "drawer": "false", "gates": "false"}

@@ -79,3 +79,25 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
 - Workflow upgraded: request.json supports "matrix": "S1,..." (parallel legs, one run id)
   and "final": "true" (lanczos upscale to 1080x1920 seg.mp4, full gates on the runner,
   sample jpgs every 30th frame, frames/parts trimmed; artifact named final-s01..s05).
+
+## SUCCESSOR COORDINATOR — Araby's binding instruction (voice call, 2026-12-09 ~19:33 Cairo)
+1. LOCKED/APPROVED AS-IS: the set, the desert road, the hero tree, and the frames Araby saw
+   and liked (tree frame, car-entering frame). Never rebuilt or re-rendered from scratch.
+2. THE ONLY CHANGE: the car model — must read as a REAL car, not a toy (real proportions/
+   materials: body, glass, tires) under the same one-sun lighting.
+3. New renders scoped to the car change only (shots where the car appears), reusing the
+   approved set/tree/world everywhere else.
+4. Then as planned: gates, finals, assemble.yml, caption check, final report.
+- Shimmer status at handover: preview p99 27.45 FAIL; S1 at FINAL settings (run 48351281804)
+  p99 39.22 FAIL (motion PASS, freeze 0; camera per-section fails expected — pooled metric).
+  Fix attempt (68478a4: bigger sand tiles 16/9 m, contrast down, cubic filtering, leaf glint
+  kill) being tested by run 48362808635 (S1 excerpt f20-49, final settings).
+- CAR REWORK (tf_lib.build_car rewritten): stepped/sloped hood + fascia + tail panel, lower
+  beltline doors, wheel-arch shadow panels + painted arch lips (wheels tuck in), torus tires
+  (outer R still 0.34) + open alloy barrels with 5 spokes, brake discs, chrome hubs; fresnel
+  GLASS windshield (raked frame, top toward driver — the old alpha pane stays out, this is a
+  real fresnel glass shader); roll bar; headrests, cluster hood, console + gear stick;
+  chrome bumpers/grille slats/mirror stalks+heads/handles/beltline trim, exhaust, plates;
+  chrome-ring headlights with lamp lenses. Rig anchors UNCHANGED (SEAT_LOCAL, WHEEL_C, grips,
+  plants, wheel centres). Also fixed: pose_car's car["spin"] now really is steer_spin (the old
+  code returned the last wheel spin, so the steering wheel never visually turned).

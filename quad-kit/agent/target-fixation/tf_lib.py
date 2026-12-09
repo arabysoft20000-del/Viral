@@ -177,55 +177,156 @@ SEAT_LOCAL = Vector((-0.42, -0.30, 0.34))     # floor point under the driver's s
 WHEEL_C = Vector((-0.42, 0.52, 1.03))         # steering wheel centre (car space)
 
 
+def _glass_mat():
+    """real car glass: fresnel mix of tinted see-through and sharp sky reflection.
+    Face-on you see through it (dark tint); at grazing angles it mirrors the sky and
+    catches a hard sun glint — that is what makes glass read as glass, not plastic."""
+    m = bpy.data.materials.new("tf_glass"); m.use_nodes = True
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    out = N["Material Output"]
+    transp = N.new("ShaderNodeBsdfTransparent"); transp.inputs["Color"].default_value = (0.62, 0.70, 0.74, 1)
+    gloss = N.new("ShaderNodeBsdfGlossy"); gloss.inputs["Color"].default_value = (0.78, 0.85, 0.92, 1)
+    gloss.inputs["Roughness"].default_value = 0.035
+    fres = N.new("ShaderNodeFresnel"); fres.inputs["IOR"].default_value = 1.52
+    mix = N.new("ShaderNodeMixShader")
+    L(fres.outputs["Fac"], mix.inputs["Fac"]); L(transp.outputs[0], mix.inputs[1]); L(gloss.outputs[0], mix.inputs[2])
+    L(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
 def build_car():
-    """code-built convertible roadster, +Y forward. Returns dict of the moving parts."""
+    """code-built convertible roadster, +Y forward. Reworked 2026-12-09 (Araby's word):
+    must read as a REAL car, not a toy — true proportions, wheel arches with the wheels
+    tucked in, fresnel glass windshield, alloy wheels with real tires, chrome trim,
+    grille, mirrors, lights, plates. Rig anchors (SEAT_LOCAL, WHEEL_C, grips, plants,
+    wheel centres/radius) are UNCHANGED so the driver rig and shot data stay valid.
+    Returns dict of the moving parts."""
     root = P._root("car", (0, 0, 0))
-    paint = P.solid_mat("tf_paint", "#b8352a", rough=0.32, metal=0.05, coat=0.7)
-    paint2 = P.solid_mat("tf_paint_dark", "#8e271e", rough=0.4, metal=0.05, coat=0.5)
+    paint = P.solid_mat("tf_paint", "#b02a20", rough=0.30, metal=0.0, coat=1.0)
+    paint2 = P.solid_mat("tf_paint_dark", "#7e1d16", rough=0.38, metal=0.0, coat=0.6)
+    trim = P.solid_mat("tf_trim", "#17141a", rough=0.6)
     cream = P.solid_mat("tf_cream", "#e6dbc4", rough=0.8)
     darkm = P.solid_mat("tf_dark", "#2a2526", rough=0.85)
-    chrome = P.solid_mat("tf_chrome", "#c8ccd2", rough=0.25, metal=0.9)
-    tyre = P.solid_mat("tf_tyre", "#1d1a1c", rough=0.95)
+    chrome = P.solid_mat("tf_chrome", "#d6dae0", rough=0.08, metal=1.0)
+    tyre = P.solid_mat("tf_tyre", "#161416", rough=0.95)
+    rim_m = P.solid_mat("tf_rim", "#43464c", rough=0.32, metal=0.9)
+    glass = _glass_mat()
+    lamp = P.solid_mat("tf_lamp", "#ffe9b0", rough=0.25, coat=0.8)
+    tail = P.solid_mat("tf_tail", "#c22e2e", rough=0.3, coat=0.8)
 
+    # ---- body shell: stepped hood slope, beltline doors, tail panel (mi 0 paint, 1 dark paint, 2 trim)
     mb = P.MB()
-    P.box(mb, (0, 0, 0.46), (1.78, 4.30, 0.52), bevel=0.10, mi=0)                    # tub
-    P.box(mb, (0, 1.52, 0.80), (1.58, 1.28, 0.30), bevel=0.09, mi=0)                 # hood
-    P.box(mb, (0, -1.78, 0.74), (1.66, 0.92, 0.36), bevel=0.09, mi=1)               # rear deck
+    P.box(mb, (0, -0.05, 0.47), (1.78, 4.15, 0.46), bevel=0.13, mi=0)                    # main tub
+    P.box(mb, (0, 1.28, 0.72), (1.58, 0.95, 0.26), bevel=0.10, mi=0)                     # hood rear
+    P.box(mb, (0, 1.92, 0.65), (1.56, 0.55, 0.22), bevel=0.09, mi=0)                     # hood front (lower: the slope)
+    P.box(mb, (0, 2.13, 0.55), (1.66, 0.20, 0.44), bevel=0.07, mi=0)                     # front fascia
+    P.box(mb, (0, -1.72, 0.70), (1.64, 0.95, 0.34), bevel=0.10, mi=0)                    # rear deck
+    P.box(mb, (0, -2.14, 0.58), (1.68, 0.14, 0.36), bevel=0.06, mi=1)                    # tail panel
     for sd in (-1, 1):
-        P.box(mb, (sd * 0.83, -0.28, 0.82), (0.12, 1.78, 0.44), bevel=0.04, mi=0)   # doors
-        P.box(mb, (sd * 0.80, 0.62, 0.80), (0.16, 0.5, 0.4), bevel=0.05, mi=0)      # front wings
-        P.box(mb, (sd * 0.80, -1.30, 0.78), (0.16, 0.7, 0.38), bevel=0.05, mi=0)   # rear wings
-    body = mb.build("car_body", [paint, paint2], root, sharp=55)
-    TC.add_ink(body, 0.02)
+        P.box(mb, (sd * 0.845, -0.25, 0.78), (0.10, 1.85, 0.40), bevel=0.045, mi=0)      # doors / beltline
+        P.box(mb, (sd * 0.80, 0.62, 0.80), (0.16, 0.5, 0.4), bevel=0.05, mi=0)           # front wings
+        P.box(mb, (sd * 0.80, -1.30, 0.78), (0.16, 0.7, 0.38), bevel=0.05, mi=0)         # rear wings
+        P.box(mb, (sd * 0.87, -0.10, 0.22), (0.06, 2.60, 0.12), bevel=0.02, mi=2)        # rocker trim
+    body = mb.build("car_body", [paint, paint2, trim], root, sharp=55)
+    TC.add_ink(body, 0.013)
 
+    # ---- wheel-arch shadow discs + arch lip tubes (wheels tuck INTO the body)
+    mbd = P.MB()
+    for sd in (-1, 1):
+        for wy in (1.42, -1.42):
+            P.box(mbd, (sd * 0.885, wy, 0.345), (0.02, 0.78, 0.72), mi=0)
+    discs = mbd.build("arch_shadow", [trim], root, sharp=30)
+    for sd in (-1, 1):
+        for wy in (1.42, -1.42):
+            ab = P.MB(); pts = []
+            for k in range(7):
+                a = math.radians(18 + k * 24)
+                pts.append((sd * 0.90, wy + 0.44 * math.cos(a), 0.345 + 0.44 * math.sin(a)))
+            for k in range(6):
+                P.tube(ab, pts[k], pts[k + 1], 0.045, mi=0)
+            ab.build("arch_lip", [paint], root, sharp=40)
+
+    # ---- interior: dash + cluster, console + gear stick, seats with headrests, rear bench
     mb2 = P.MB()
     P.box(mb2, (0, 0.80, 1.00), (1.58, 0.30, 0.20), bevel=0.03, mi=0)               # dashboard
+    P.box(mb2, (-0.42, 0.80, 1.12), (0.46, 0.24, 0.08), bevel=0.03, mi=0)           # cluster hood
     P.box(mb2, (0, -0.10, 0.30), (1.56, 2.0, 0.10), bevel=0.02, mi=1)              # floor
+    P.box(mb2, (0, 0.02, 0.50), (0.30, 0.95, 0.14), bevel=0.03, mi=0)              # centre console
     for sx in (-0.42, 0.42):                                                        # front seats
         P.box(mb2, (sx, -0.38, 0.52), (0.54, 0.52, 0.14), bevel=0.05, mi=2)
         P.box(mb2, (sx, -0.66, 0.86), (0.54, 0.13, 0.66), bevel=0.05, mi=2)
+        P.box(mb2, (sx, -0.70, 1.30), (0.40, 0.11, 0.27), bevel=0.05, mi=2)         # headrest
     P.box(mb2, (0, -1.28, 0.56), (1.5, 0.42, 0.16), bevel=0.05, mi=2)              # rear bench
     P.box(mb2, (0, -1.52, 0.88), (1.5, 0.12, 0.55), bevel=0.05, mi=2)
-    P.box(mb2, (0, 2.16, 0.52), (1.7, 0.10, 0.30), bevel=0.04, mi=3)                # front bumper panel
-    P.box(mb2, (0, -2.16, 0.52), (1.7, 0.10, 0.30), bevel=0.04, mi=3)              # rear bumper
-    inner = mb2.build("car_inner", [darkm, darkm, cream, chrome], root, sharp=55)
-    TC.add_ink(inner, 0.012)
+    inner = mb2.build("car_inner", [darkm, darkm, cream], root, sharp=55)
+    TC.add_ink(inner, 0.010)
+    gb = P.MB()
+    P.tube(gb, (0, 0.16, 0.55), (0, 0.13, 0.68), 0.016, mi=0)
+    gb.build("gear_stick", [chrome], root, sharp=30)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.032, location=(0, 0.125, 0.70))
+    knob = bpy.context.active_object; knob.name = "gear_knob"; knob.parent = root
+    knob.matrix_parent_inverse = Matrix.Identity(4); knob.data.materials.append(darkm)
 
-    # windshield: posts only, NO glass pane — in the phase 4 test the alpha pane rendered as
-    # a huge blurred translucent slab between camera and driver (DOF + specular). A cartoon
-    # roadster reads fine with just the frame.
-    mb3 = P.MB()
-    for sd in (-1, 1):
-        P.tube(mb3, (sd * 0.74, 0.90, 0.98), (sd * 0.74, 1.02, 1.46), 0.022, mi=0)
-    mb3.build("ws_posts", [chrome], root, sharp=40)
+    # ---- roll bar (roadster hoop behind the seats)
+    rb = P.MB(); rpts = [(-0.62, -0.80, 0.92), (-0.60, -0.83, 1.18), (-0.34, -0.85, 1.335),
+                         (0.0, -0.86, 1.38), (0.34, -0.85, 1.335), (0.60, -0.83, 1.18), (0.62, -0.80, 0.92)]
+    for k in range(6):
+        P.tube(rb, rpts[k], rpts[k + 1], 0.030, mi=0)
+    rb.build("roll_bar", [paint2], root, sharp=40)
 
-    # headlights / taillights
-    mb4 = P.MB()
+    # ---- windshield: raked frame + REAL GLASS pane (top rakes back toward the driver)
+    wf = P.MB()
     for sd in (-1, 1):
-        P.tube(mb4, (sd * 0.58, 2.14, 0.72), (sd * 0.58, 2.22, 0.72), 0.085, mi=0)
-        P.box(mb4, (sd * 0.55, -2.20, 0.66), (0.34, 0.06, 0.12), mi=1)
-    mb4.build("car_lights", [P.solid_mat("tf_lamp", "#ffe9b0", rough=0.3, coat=0.8),
-                             P.solid_mat("tf_tail", "#c22e2e", rough=0.35, coat=0.6)], root, sharp=40)
+        P.tube(wf, (sd * 0.72, 0.98, 0.92), (sd * 0.66, 0.80, 1.42), 0.024, mi=0)
+    P.tube(wf, (-0.66, 0.80, 1.42), (0.66, 0.80, 1.42), 0.024, mi=0)
+    P.tube(wf, (-0.72, 0.98, 0.92), (0.72, 0.98, 0.92), 0.020, mi=0)
+    wf.build("ws_frame", [darkm], root, sharp=40)
+    bpy.ops.mesh.primitive_plane_add(size=2.0, location=(0, 0.89, 1.17))
+    pane = bpy.context.active_object; pane.name = "ws_glass"; pane.parent = root
+    pane.matrix_parent_inverse = Matrix.Identity(4)
+    pane.rotation_euler = (math.radians(110), 0, 0); pane.scale = (0.66, 0.27, 1)
+    pane.data.materials.append(glass)
+
+    # ---- chrome + details: bumpers, grille, mirrors, handles, side trim, exhaust, plates
+    mc = P.MB()
+    P.box(mc, (0, 2.26, 0.30), (1.70, 0.09, 0.13), bevel=0.03, mi=0)               # front bumper
+    P.box(mc, (0, -2.26, 0.32), (1.70, 0.09, 0.13), bevel=0.03, mi=0)              # rear bumper
+    for sd in (-1, 1):
+        P.box(mc, (sd * 0.905, -0.30, 0.95), (0.02, 0.16, 0.035), mi=0)            # door handles
+        P.box(mc, (sd * 0.90, -0.22, 1.005), (0.015, 1.80, 0.028), mi=0)           # beltline trim
+        P.tube(mc, (sd * 0.88, 0.60, 1.04), (sd * 1.00, 0.65, 1.17), 0.014, mi=0)  # mirror stalks
+    mc.build("car_chrome", [chrome], root, sharp=40)
+    mg = P.MB()
+    P.box(mg, (0, 2.205, 0.52), (1.05, 0.05, 0.22), mi=0)
+    mg.build("grille", [trim], root, sharp=40)
+    ms = P.MB()
+    for z in (0.45, 0.52, 0.59):
+        P.box(ms, (0, 2.235, z), (1.0, 0.012, 0.028), mi=0)
+    ms.build("grille_slats", [chrome], root, sharp=30)
+    for sd in (-1, 1):                                                              # mirror heads
+        mh = P.MB(); P.box(mh, (sd * 1.01, 0.66, 1.19), (0.05, 0.17, 0.11), bevel=0.02, mi=0)
+        mh.build("mirror", [darkm], root, sharp=30)
+    ex = P.MB(); P.tube(ex, (0.52, -2.02, 0.22), (0.52, -2.34, 0.22), 0.034, mi=0)
+    ex.build("exhaust", [chrome], root, sharp=30)
+    mp = P.MB()
+    P.box(mp, (0, 2.315, 0.30), (0.46, 0.02, 0.12), mi=0)
+    P.box(mp, (0, -2.215, 0.62), (0.46, 0.02, 0.12), mi=0)
+    mp.build("plates", [P.solid_mat("tf_plate", "#e8e6df", rough=0.5)], root, sharp=20)
+
+    # ---- lights: chrome-ring headlights with lamp lenses, red tail strip
+    for sd in (-1, 1):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.105, minor_radius=0.018, location=(sd * 0.60, 2.16, 0.80))
+        ring = bpy.context.active_object; ring.name = "hl_ring"; ring.parent = root
+        ring.matrix_parent_inverse = Matrix.Identity(4); ring.rotation_euler = (math.radians(90), 0, 0)
+        ring.data.materials.append(chrome)
+        bpy.ops.mesh.primitive_circle_add(radius=0.10, location=(sd * 0.60, 2.155, 0.80))
+        lens = bpy.context.active_object; lens.name = "hl_lens"; lens.parent = root
+        lens.matrix_parent_inverse = Matrix.Identity(4); lens.rotation_euler = (math.radians(90), 0, 0)
+        lens.data.materials.append(lamp)
+    mt = P.MB()
+    for sd in (-1, 1):
+        P.box(mt, (sd * 0.55, -2.215, 0.66), (0.36, 0.05, 0.11), mi=0)
+    mt.build("taillights", [tail], root, sharp=30)
 
     # steering: column + steer group (tilted toward the driver) with grip empties
     mb5 = P.MB()
@@ -234,47 +335,62 @@ def build_car():
     steer = bpy.data.objects.new("steer", None); bpy.context.scene.collection.objects.link(steer)
     steer.parent = root; steer.matrix_parent_inverse = Matrix.Identity(4)
     steer.location = WHEEL_C; steer.rotation_euler = (math.radians(-24), 0, 0)
-    spin = bpy.data.objects.new("steer_spin", None); bpy.context.scene.collection.objects.link(spin)
-    spin.parent = steer; spin.matrix_parent_inverse = Matrix.Identity(4)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.19, minor_radius=0.021, location=(0, 0, 0))
-    rim = bpy.context.active_object; rim.name = "wheel_rim"; rim.parent = spin
+    steer_spin = bpy.data.objects.new("steer_spin", None); bpy.context.scene.collection.objects.link(steer_spin)
+    steer_spin.parent = steer; steer_spin.matrix_parent_inverse = Matrix.Identity(4)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.19, minor_radius=0.020, location=(0, 0, 0))
+    rim = bpy.context.active_object; rim.name = "wheel_rim"; rim.parent = steer_spin
     rim.matrix_parent_inverse = Matrix.Identity(4); rim.location = (0, 0, 0); rim.rotation_euler = (0, 0, 0)
     rim.data.materials.append(darkm)
     mb6 = P.MB()
     P.box(mb6, (0, 0, 0), (0.36, 0.035, 0.03), mi=0); P.box(mb6, (0, -0.085, 0), (0.035, 0.18, 0.03), mi=0)
     P.tube(mb6, (0, 0, -0.01), (0, 0, 0.05), 0.045, mi=0)
-    spokes = mb6.build("wheel_spokes", [darkm], None, sharp=40); spokes.parent = spin
+    spokes = mb6.build("wheel_spokes", [darkm], None, sharp=40); spokes.parent = steer_spin
     spokes.matrix_parent_inverse = Matrix.Identity(4); spokes.location = (0, 0, 0)
     grips = {}
     for nm, gx in (("gripL", -0.185), ("gripR", 0.185)):
         e = bpy.data.objects.new(nm, None); bpy.context.scene.collection.objects.link(e)
-        e.parent = spin; e.matrix_parent_inverse = Matrix.Identity(4); e.location = (gx, 0.01, 0.01)
+        e.parent = steer_spin; e.matrix_parent_inverse = Matrix.Identity(4); e.location = (gx, 0.01, 0.01)
         grips[nm] = e
 
-    # wheels: spinner empties (front pair also yaw with steering)
+    # wheels: real tires (torus) + alloy rims (barrel + 5 spokes + chrome hub);
+    # spinner empties (front pair also yaw with steering). Outer radius stays 0.34.
     wheels = {}
     for nm, (wx, wy) in {"wFL": (-0.84, 1.42), "wFR": (0.84, 1.42), "wRL": (-0.84, -1.42), "wRR": (0.84, -1.42)}.items():
         yaw_e = bpy.data.objects.new(nm + "_yaw", None); bpy.context.scene.collection.objects.link(yaw_e)
         yaw_e.parent = root; yaw_e.matrix_parent_inverse = Matrix.Identity(4); yaw_e.location = (wx, wy, 0.34)
-        spin = bpy.data.objects.new(nm + "_spin", None); bpy.context.scene.collection.objects.link(spin)
-        spin.parent = yaw_e; spin.matrix_parent_inverse = Matrix.Identity(4)
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.34, depth=0.22, location=(0, 0, 0))
-        w = bpy.context.active_object; w.name = nm; w.parent = spin; w.matrix_parent_inverse = Matrix.Identity(4)
-        w.location = (0, 0, 0); w.rotation_euler = (0, math.radians(90), 0)
-        w.data.materials.append(tyre)
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.17, depth=0.235, location=(0, 0, 0))
-        hub = bpy.context.active_object; hub.name = nm + "_hub"; hub.parent = spin
-        hub.matrix_parent_inverse = Matrix.Identity(4); hub.location = (0, 0, 0); hub.rotation_euler = (0, math.radians(90), 0)
-        hub.data.materials.append(chrome)
-        wheels[nm] = (yaw_e, spin)
+        wspin = bpy.data.objects.new(nm + "_spin", None); bpy.context.scene.collection.objects.link(wspin)
+        wspin.parent = yaw_e; wspin.matrix_parent_inverse = Matrix.Identity(4)
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.242, minor_radius=0.098, location=(0, 0, 0))
+        t_ = bpy.context.active_object; t_.name = nm; t_.parent = wspin; t_.matrix_parent_inverse = Matrix.Identity(4)
+        t_.location = (0, 0, 0); t_.rotation_euler = (0, math.radians(90), 0)
+        t_.data.materials.append(tyre)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.200, depth=0.150, location=(0, 0, 0), end_fill_type="NOTHING")
+        barrel = bpy.context.active_object; barrel.name = nm + "_rim"; barrel.parent = wspin
+        barrel.matrix_parent_inverse = Matrix.Identity(4); barrel.location = (0, 0, 0)
+        barrel.rotation_euler = (0, math.radians(90), 0); barrel.data.materials.append(rim_m)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.130, depth=0.024, location=(0, 0, 0))
+        disc = bpy.context.active_object; disc.name = nm + "_brake"; disc.parent = wspin
+        disc.matrix_parent_inverse = Matrix.Identity(4); disc.location = (0, 0, 0)
+        disc.rotation_euler = (0, math.radians(90), 0); disc.data.materials.append(darkm)
+        for k in range(5):
+            bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0, 0, 0))
+            sp = bpy.context.active_object; sp.name = nm + "_spoke"; sp.parent = wspin
+            sp.matrix_parent_inverse = Matrix.Identity(4); sp.location = (0, 0, 0)
+            sp.scale = (0.020, 0.165, 0.040); sp.rotation_euler = (math.radians(72 * k), 0, 0)
+            sp.data.materials.append(rim_m)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.058, depth=0.175, location=(0, 0, 0))
+        hub = bpy.context.active_object; hub.name = nm + "_hub"; hub.parent = wspin
+        hub.matrix_parent_inverse = Matrix.Identity(4); hub.location = (0, 0, 0)
+        hub.rotation_euler = (0, math.radians(90), 0); hub.data.materials.append(chrome)
+        wheels[nm] = (yaw_e, wspin)
     # foot plant empties (car space)
     plants = {}
     for nm, fp in (("footL", (-0.56, 0.42, 0.36)), ("footR", (-0.28, 0.52, 0.37))):
         e = bpy.data.objects.new(nm, None); bpy.context.scene.collection.objects.link(e)
         e.parent = root; e.matrix_parent_inverse = Matrix.Identity(4); e.location = fp
         plants[nm] = e
-    print("CAR BUILT", flush=True)
-    return dict(root=root, steer=steer, spin=spin, grips=grips, plants=plants, wheels=wheels)
+    print("CAR BUILT (real-car rework)", flush=True)
+    return dict(root=root, steer=steer, spin=steer_spin, grips=grips, plants=plants, wheels=wheels)
 
 
 def pose_car(car, loc, yaw_deg, steer_deg, travel, roll=0.0, pitch=0.0):
