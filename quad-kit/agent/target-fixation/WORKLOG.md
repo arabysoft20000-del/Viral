@@ -349,3 +349,13 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   One flag: smear/whip zone at the f61 cut from the S1 car y-knot (60,-8)/(61,8)
   speed spike — dense stills f49-70 ordered before finals to eyeball it. Known
   deliberate deviation left alone: B2 first-segment eases + f76 stop (R6 design).
+- WHIP ZONE EYEBALLED (run 48423468562, stills f49-70): clean — no smear (the kit
+  renders without motion blur); f53-60 is a fast drone orbit that lands on the
+  f61 cut, car framed throughout (ride fix), driver present and readable at
+  f57/f60 (face to camera via the tilt). B2 f61-70 push reads steady. Per the
+  audit's instruction: proceed to finals UNTOUCHED — the S1 y-knot is NOT
+  softened (it would retime the approved car move). B1 driver-presence check
+  (Araby's added check) now spans the whole drone move: f28-48 (tilt3 run),
+  f49-60 (whip run) — present and readable throughout.
+- FINALS DISPATCHED: matrix S1-S5, final:true, pct50/24spp, --tdenoise 1
+  (the shimmer closing fix), --cardtilt 40 (inert outside S1 f1-60).
