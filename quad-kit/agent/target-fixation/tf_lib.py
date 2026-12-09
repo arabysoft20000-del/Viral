@@ -93,21 +93,21 @@ def build_world(cache_dir, haze=False):
     if haze: S.haze((0, 60, 18), (700, 900, 38), 0.0008, "#ffedd6", 0.5)
 
     hc = "#e3d3ae"
-    gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 16.0, 0.20), ("coast_sand_03", "#c9a05e", 9.0, 0.22)],
+    gm = S.ground_mat("desert", [("aerial_sand", "#dcbc7e", 30.0, 0.20), ("coast_sand_03", "#c9a05e", 17.0, 0.22)],
                       haze_col=hc, haze_d=(140, 1000, 0.85))
     S.ground("ground", (190, 300), (190, 300), gz, gm,
              {"g1": lambda x, y: 0.5 + 0.5 * math.sin(x * 0.11 + 1.7) * math.cos(y * 0.07),
               "g2": lambda x, y: max(0.0, 1.0 - abs(abs(x) - 5.6) / 2.6)}, center=(0, 62))
-    far = S.ground_mat("desert_far", [("aerial_sand", "#d8b878", 26.0, 0.22)], haze_col=hc, haze_d=(200, 1500, 0.95))
+    far = S.ground_mat("desert_far", [("aerial_sand", "#d8b878", 48.0, 0.22)], haze_col=hc, haze_d=(200, 1500, 0.95))
     S.ground("ground_far", (1500, 1500), (60, 60), lambda x, y: gz(x, y) - 0.25, far, center=(0, 62))
-    hm = S.ground_mat("dunes", [("aerial_sand", "#cfa964", 14.0, 0.25)], haze_col=hc, haze_d=(200, 1500, 0.95))
+    hm = S.ground_mat("dunes", [("aerial_sand", "#cfa964", 26.0, 0.25)], haze_col=hc, haze_d=(200, 1500, 0.95))
     S.hill_ring("dunes", 0, 62, 200, 950, 55, hm, seed=7.0)
 
     # ---- the road: asphalt strip + worn edge lines + dashed centre line
     amb = P.MB()
     y0, y1, hw = -60.0, 200.0, 3.7
     P.box(amb, (0, (y0 + y1) / 2, 0.005), (hw * 2, y1 - y0, 0.03), mi=0)
-    am = P.tex_mat("tf_asphalt", "asphalt_03", "#8f8f92", contrast=0.55, size=2.6, rough=0.94, bump=0.2)
+    am = P.tex_mat("tf_asphalt", "asphalt_03", "#8f8f92", contrast=0.55, size=2.6, rough=0.94, bump=0.2, spec=0.0)
     amb.build("road", [am], None, sharp=60)
     lm = S.flat_mat("lane_paint", "#e8e2d2", 0.85)
     mb = P.MB()
@@ -181,6 +181,24 @@ def build_world(cache_dir, haze=False):
     if am_ and am_.use_nodes:
         for n in am_.node_tree.nodes:
             if n.type == "BUMP": n.inputs["Strength"].default_value = 0.05
+    # shimmer attempt 4 (attempt 2 verdict: p99 86.27 on the S1 excerpt — WORSE;
+    # attempt 3 atadenoise on those frames: 82.35 — the error is NOT temporal
+    # noise, it is the sand's fine grain/mottle pattern ALIASING as it streams:
+    # hotmap shows the hot flat pixels sitting on the sand patches, worst in the
+    # low/fast half of the B1 swoop; per-frame p99 swings 5.9 (at the f30 key,
+    # slow) to 143 (low+fast)). Attack the pattern's high-frequency energy:
+    # tiles ~doubled above (texel ~2x, grain frequency ~half; the world-scale
+    # mottling from the blend noise is unchanged), the layer-blend noise detail
+    # softened (6 -> 3), and specular glitter killed on ground + asphalt
+    # (research attempt 4). Macro look (patch pattern, colours) is unchanged.
+    for mname in ("desert", "desert_far", "dunes"):
+        m = bpy.data.materials.get(mname)
+        if m and m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    n.inputs["Specular IOR Level"].default_value = 0.0
+                if n.type == "TEX_NOISE" and n.inputs["Detail"].default_value == 6:
+                    n.inputs["Detail"].default_value = 3.0
     ok = S.one_shadow_check()
     print("WORLD BUILT one_shadow_ok=%s" % ok, flush=True)
     return dict(key=key, gz=gz, sun=s)

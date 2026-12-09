@@ -206,3 +206,20 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   speak offset fixed to the section's true start, thread re-route, --tdenoise
   post-pass per shot segment so cuts never smear). SFX (Araby confirmed):
   light CC0 foley, post-assembly mux, voice untouched — after picture locks.
+- Shimmer attempt 2 VERDICT (run 48379666616, S1 excerpt f20-49, pct50/24spp):
+  p99 86.27 FAIL — worse than attempt 1's 37.25 on the same excerpt (the
+  flatter micro-surface enlarged the gate's flat pool; the noise itself is not
+  micro-normal response). Motion PASS (2 jerk checks), freeze 0.
+- Shimmer attempt 3 (atadenoise) pre-tested LOCALLY on the attempt-2 frames:
+  p99 82.35 — a ~5% change, NOT the kit-S09 cure here. Diagnosis (local masked
+  analysis + hotmap): the hot flat pixels sit on the SAND's grain/mottle
+  pattern (road band excl. car p99 169, sand 57-73, car box 149 — the car is
+  not the cause); per-frame p99 swings 5.9 at the f30 camera key (slow) to
+  143 in the low/fast swoop — pattern-motion ALIASING of the fine sand grain
+  (5.9 m / 3.3 m second-scale tiles) as it streams, not denoiser boil.
+- Shimmer attempt 4 (this commit): sand tiles ~doubled (30/17 m; far 48;
+  dunes 26), layer-blend noise detail 6->3, specular killed on the three
+  ground mats + asphalt spec=0.0 (research attempt 4 folded in). Tests:
+  A = pct50/24spp excerpt (isolates the texture change);
+  B = same code at pct75/24spp (measures the render-scale multiplier:
+  analysis resize averages ~2.25x more pixels, BICUBIC).
