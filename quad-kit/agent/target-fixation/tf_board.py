@@ -49,23 +49,23 @@ thread_objs = []
 if THREAD:
     tm = TF.thread_mat()
     for i in range(2):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.014, depth=1.0, location=(0, 0, -50))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.008, depth=1.0, location=(0, 0, -50))
         o = bpy.context.active_object; o.name = "thread%d" % i; o.data.materials.append(tm)
         o.visible_shadow = False; thread_objs.append(o)
 
 def _seg(o, a, b):
     d = b - a; L = d.length
-    if L < 1e-5: o.scale = (1, 1e-4, 1); o.location = a; return
+    if L < 1e-5: o.scale = (1, 1, 1e-4); o.location = a; return
     o.location = (a + b) / 2
     o.rotation_mode = "QUATERNION"
-    o.rotation_quaternion = Vector((0, 1, 0)).rotation_difference(d.normalized())
-    o.scale = (1, L, 1)
+    o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    o.scale = (1, 1, L)
 
 def _eye_world(f):
     q, X, Y, Z = drv.frame_axes(f)
     c = drv.o_face.matrix_world.translation
     rel = (drv.hc - drv.neck)
-    return c + X * (rel.x * drv.u) + Y * ((rel.y + 0.12) * drv.u) + X * (0.16 * drv.u)
+    return c + X * (rel.x * drv.u) + Y * ((rel.y + 0.12) * drv.u) + Z * (0.10 * drv.u)
 
 for f in TARGETS:
     sc.frame_set(f)

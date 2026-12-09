@@ -163,3 +163,12 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   0.16 m in FRONT of the face along the heading (projects above the cap from this
   angle) and radius 0.014 is a pole at 1.7 m. Fixed: eye offset 0.05 forward / 0.03 up,
   thread radius 0.008. Re-check on the S3 board leg, then the board is assembled.
+- Board v6 (run 48373518942) was dispatched with UNPATCHED code (an earlier patch
+  script asserted on a mis-remembered string and died before editing; its commit only
+  carried WORKLOG + request). Ignore its S3 thread. REAL thread bug found by reading the
+  code: _seg() treated the cylinder as if its length axis were Y — Blender cylinders run
+  along Z, so rotation_difference from (0,1,0) + scale (1,L,1) produced a mis-aimed,
+  mis-scaled pole (the red bar through his face in v5). Fixed in tf_board.py +
+  tf_section.py: base axis (0,0,1), scale (1,1,L). Also the eye anchor's proud-of-face
+  offset ran along rig-right X (0.16u) — now along the card normal Z (0.10u); radius
+  0.014 -> 0.008.

@@ -1,1 +1,1 @@
-{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S3", "note": "board v6: thread anchor + radius"}
+{"script": "quad-kit/agent/target-fixation/tf_board.py", "args": "--section {SEC} --out out --parts out/parts --pct 40 --samples 12", "name": "tf-board", "drawer": "true", "gates": "false", "matrix": "S3", "note": "board v7: thread cylinder axis fix"}
