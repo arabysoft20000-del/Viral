@@ -31,7 +31,7 @@ drv.key(82, eo=1.0, ew=1.0, brow_lift=0.7, mo_open=0.3)
 drv.key(86, eo=0.85, ew=0.2, brow_lift=0.2, brow=0.1, mo_open=0.0, mo_smile=0.85, arc=0.6, tilt=2)
 frames = list(range(1, NF + 1))
 drv.solve(frames)
-FACES = TF.paint_faces(PARTS, [drv], frames, py=sys.executable)
+FACES = TF.paint_faces(PARTS, [drv], frames)   # system python3 (PIL); NOT sys.executable (Blender's)
 print("setup+faces %.1fs" % (time.time() - t0), flush=True)
 
 # cockpit camera: slow push from the passenger side toward his face
