@@ -30,7 +30,7 @@ VO = os.path.join(TF.HERE, "voice.wav"); WJ = os.path.join(TF.HERE, "words.json"
 drv.speak([(0.0, 39.73)], -(F0 - 1) / 30.0, WJ, VO, fps=30, nf=F1, gain=0.85)
 for f, kv in SH.ACTING[SEC]: drv.key(f, **kv)
 drv.solve(FRAMES)
-FACES = TF.paint_faces(PARTS, [drv], FRAMES, py=sys.executable)
+FACES = TF.paint_faces(PARTS, [drv], FRAMES)   # system python3 (PIL), not Blender's python
 print("setup %.1fs" % (time.time() - t0), flush=True)
 
 CAR = SH.car_tracks(SEC)          # fn(f) -> (loc Vector, yaw, steer, travel)
