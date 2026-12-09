@@ -154,17 +154,45 @@ def _raw_cameras(sec):
     raise ValueError(sec)
 
 
+def _smoother(t):
+    t = max(0.0, min(1.0, t)); return t * t * t * (t * (t * 6 - 15) + 10)
+
+
+class _RideCam:
+    """EaseCam semantics (smootherstep between keys, zero speed at keys), but a
+    callable key loc/aim is evaluated AT THE QUERY FRAME, not baked at its key
+    frame. ROOT-CAUSE FIX (2026-12-09, finisher): the old cameras() baked rel()/H
+    keys at their key frames, so the camera followed a smootherstep lerp of car
+    positions while the car (and the driver on it) followed the mono_cubic path;
+    the two diverged mid-segment — B1's aim led the car ~5 m by f45 (car exits
+    frame f44+) and in B3 the driver slid out of frame f198-212, right across the
+    f205 stare snap. Evaluating riding keys per frame makes the camera track the
+    car's true path exactly; at key frames the values are identical to before."""
+
+    def __init__(self, raw):
+        self.raw = [(float(f), l, t, float(n)) for (f, l, t, n) in raw]
+
+    def _ev(self, k, f):
+        _, l, t, _ = k
+        L = l(f) if callable(l) else Vector(l)
+        A = t(f) if callable(t) else Vector(t)
+        return L, A
+
+    def at(self, f):
+        K = self.raw
+        if f <= K[0][0]:
+            L, A = self._ev(K[0], f); return L, A, K[0][3]
+        if f >= K[-1][0]:
+            L, A = self._ev(K[-1], f); return L, A, K[-1][3]
+        i = max(j for j in range(len(K) - 1) if K[j][0] <= f)
+        u = _smoother((f - K[i][0]) / (K[i + 1][0] - K[i][0]))
+        L0, A0 = self._ev(K[i], f); L1, A1 = self._ev(K[i + 1], f)
+        return L0.lerp(L1, u), A0.lerp(A1, u), K[i][3] + (K[i + 1][3] - K[i][3]) * u
+
+
 def cameras(sec):
-    """[(f0, f1, EaseCam, focus_fn)] with car-riding keys baked to world keys."""
-    out = []
-    for a, b, raw, ff in _raw_cameras(sec):
-        keys = []
-        for (f, l, t, n) in raw:
-            L = l(f) if callable(l) else Vector(l)
-            A = t(f) if callable(t) else Vector(t)
-            keys.append((f, L, A, n))
-        out.append((a, b, EaseCam(keys), ff))
-    return out
+    """[(f0, f1, cam, focus_fn)] — cam.at(f) -> (loc, aim, lens); riding keys track."""
+    return [(a, b, _RideCam(raw), ff) for a, b, raw, ff in _raw_cameras(sec)]
 
 
 # ------------------------------------------------------------------ acting

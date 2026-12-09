@@ -305,3 +305,28 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   suspect zone: rig root_fn billboard/seat compensation or the f205 face
   snap in make_driver. B4 reframe verified on QA f255: chin ~68% (clears the
   70% caption band, tight), face flush-left by design.
+- MR QUAD RULES CONFIRMED BINDING (Araby, 2026-12-09): work by all of Mr Quad's
+  rules from his video study — locking absolute (approved elements never rebuild,
+  only the changed thing re-renders), every shot passes Rick's camera numbers,
+  clean cuts on the voice only (no transitions), SFX light foley only, and the
+  assembled film is judged against his failure list (barely-moving characters,
+  flat textureless color, one flat light / no real shadows, doll-sliding).
+- VANISH ROOT CAUSE FOUND (finisher, 2026-12-09): two linked symptoms, one cause.
+  (1) B3 (S2): the driver slides out of frame f198-212 (measured: cap centroid
+  x 0.71 -> 0.95 -> gone -> back by f215), exactly across the f205 stare snap.
+  Dense test (run 48402933737) proved it is NOT a QA sparse-solve artifact.
+  (2) B1 (S1): Araby's added check — "the driver disappears when the camera goes
+  up drone": in the f/1.8 diagnostic excerpt (current cameras) the driver IS
+  present and readable f31-43, but the CAR itself drifts out of frame f44+ (gone
+  by f49) — the back half of B1 was never eyeballed before. CAUSE: cameras()
+  baked car-riding keys (rel()/H) at their key frames, so the camera followed a
+  smootherstep lerp of car positions while the car followed its mono_cubic path
+  (whose tangent blows up at the f60/61 teleport key: car y at f45 is -18.6, not
+  the linear -13.6); the paths diverged mid-segment in every riding shot.
+  FIX (tf_shots._RideCam): callable keys are now evaluated AT the query frame —
+  the camera tracks the car's true path exactly; key-frame values unchanged, so
+  approved key compositions and all locked elements are untouched. One change
+  for one note (Mr Quad's rule). Verification renders dispatched.
+- B1 tilt QA caveat: the earlier +/-40 QA stills (runs 48401057762 / 48402188188)
+  are inconclusive — f35 sat inside the same tracking divergence and sparse QA
+  solve; the tilt is re-verified on dense frames with the tracking fix.
