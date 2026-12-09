@@ -256,3 +256,19 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   visibility is the real test. ONE exception: if the excerpt frames show PLAINLY VISIBLE
   boiling/flicker to the eye, flag it in the report with the frames — never silently
   ship visible boiling. The final report states the full shimmer history honestly.
+- Shimmer attempt 5 VERDICT (run 48392292414): p99 92.16 — motes were NOT the term.
+  Diagnostics (parallel round): f/1.8 (48396338404) p99 92.16; f/8 (48396344717)
+  p99 92.16; CAMLOCK (48396331006, camera locked at the f35 pose): p99 5.88 — the true
+  static renderer floor at 24spp is 5.88; everything above it in moving shots is
+  camera-motion-coupled soft-shading (shadow edges streaming, v^2*f''), i.e. real
+  moving shading, not renderer boil. CONCLUSION per Araby's closing amendment: the
+  single look-neutral fix applied to the finals is the kit S09 atadenoise post-pass
+  (--tdenoise, already coded); motes-off stays (harmless, look-neutral). The finals'
+  own per-section gate suite is the closing measurement.
+- B1 AERIAL DRIVER (Araby, 2026-12-09): he reviewed f0035 zoomed — the driver reads
+  as a flat sheet of paper from the steep drone (the 2D card seen at a steep angle).
+  GO given: tilt/billboard the driver CARD toward the camera in B1 (S1 f1-60) only —
+  design, seat position and drone camera unchanged. Implemented in tf_section.py
+  (--cardtilt DEG; pitches body/head/face/hat cards + shadow twins about each card's
+  own centre on the rig's lateral axis; limbs/hands untouched). B1 drone geometry:
+  view elevation ~49 deg -> tilt 40 deg. QA: S1 --qa stills now include f35.

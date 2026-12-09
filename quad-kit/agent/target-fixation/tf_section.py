@@ -4,7 +4,7 @@ blender -b -y --factory-startup -P tf_section.py -- --section S1 --out DIR --par
 Renders out/frames/f####.png (global numbering) for the section's range.
 Camera/acting/car data lives in tf_shots.py so tuning edits one file."""
 import bpy, os, sys, math, time
-from mathutils import Vector, Quaternion
+from mathutils import Vector, Quaternion, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tf_lib as TF
 import tf_shots as SH
@@ -99,6 +99,24 @@ for f in FRAMES:
             eye = _eye_world(f) + X * (0.14 * drv.u * side)
             gaze = eye + Z * (0.22 * drv.u) + X * (0.10 * drv.u * side) - Y * (0.02 * drv.u)
             _seg(thread_objs[0], eye, gaze); _seg(thread_objs[1], gaze, hand)
+    # B1 CARD TILT (Araby's GO, 2026-12-09): in the S1 aerial (f1-60) the driver card
+    # stays car-upright, so the steep drone sees its edge — he reads as a sheet of
+    # paper. Pitch the card planes (body/head/face/hat + their shadow twins) around
+    # each card's own centre, about the rig's lateral axis, by --cardtilt degrees, so
+    # he presents to the drone. His design, seat position and the drone camera are
+    # untouched; limbs/hands are NOT rotated (hands stay on the wheel). S1/B1 only.
+    _tilt = TF.arg("--cardtilt", None)
+    if _tilt and SEC == "S1" and f <= 60:
+        _q, _X, _Y, _Z = drv.frame_axes(f)
+        _R = Quaternion(_X, math.radians(float(_tilt))).to_matrix().to_4x4()
+        _cards = [o for o in (drv.o_body, drv.o_head, drv.o_face, drv.o_hat) if o]
+        _twins = {id(p): sh for p, sh in (drv._shadow or [])}
+        for o in _cards:
+            _piv = o.matrix_world.translation.copy()
+            _M = Matrix.Translation(_piv) @ _R @ Matrix.Translation(-_piv)
+            o.matrix_world = _M @ o.matrix_world
+            if id(o) in _twins:
+                _twins[id(o)].matrix_world = _M @ _twins[id(o)].matrix_world
     sc.render.filepath = os.path.join(FR, "f%04d" % f)
     bpy.ops.render.render(write_still=True)
     if (f - F0) % 60 == 0: print("frame", f, "%.1fs" % (time.time() - t0), flush=True)

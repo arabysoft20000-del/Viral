@@ -209,5 +209,5 @@ def thread(sec):
 
 
 # stills for QA verification of the film cameras (tf_section.py --qa)
-QA_FRAMES = {"S1": [61, 90, 119], "S2": [205, 230, 255], "S3": [450, 680],
+QA_FRAMES = {"S1": [35, 61, 90, 119], "S2": [205, 230, 255], "S3": [450, 680],
              "S4": [765, 790], "S5": [975]}
