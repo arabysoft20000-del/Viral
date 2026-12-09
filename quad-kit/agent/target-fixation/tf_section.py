@@ -38,6 +38,15 @@ print("setup %.1fs" % (time.time() - t0), flush=True)
 
 CAR = SH.car_tracks(SEC)          # fn(f) -> (loc Vector, yaw, steer, travel)
 SHOTS = SH.cameras(SEC)           # [(f0, f1, EaseCam, focus_fn)]
+_fstop = TF.arg("--fstop", None)
+if _fstop: cam.data.dof.aperture_fstop = float(_fstop)
+_lock = TF.arg("--camlock", None)
+if _lock:
+    _lf = int(_lock)
+    class _Lock:
+        def __init__(self, e): self.e = e
+        def at(self, _f): return self.e.at(_lf)
+    SHOTS = [(a, b, _Lock(e), (lambda g: (lambda f: g(_lf)))(ff)) for (a, b, e, ff) in SHOTS]
 THREAD = SH.thread(SEC)           # None or (f_in, f_out)
 
 thread_objs = []

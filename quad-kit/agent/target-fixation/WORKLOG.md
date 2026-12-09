@@ -234,3 +234,14 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   Prime suspect: the 700 emissive dust motes parallaxing across flat sand/sky.
 - Shimmer attempt 5 (this commit): motes emit 0.15 -> 0.0 (ladder item 7 pulled forward
   on this evidence). Excerpt test tf-shimmer-a5 dispatched (pct50/24spp, f20-49).
+- Shimmer attempt 4 VERDICTS: test A (pct50/24spp) run 48388457482 p99 92.16;
+  test B (pct75/24spp) run 48388465194 p99 90.20. NO movement — the error is
+  invariant to texture scale, blend detail, specular, render pct and temporal
+  filtering. Decomposition (local, attempt-2/4 frames): per-frame flat p99
+  tracks the EaseCam speed curve exactly (7.8 at the near-still f30 key,
+  ~170 mid-swoop) => the gate here measures moving soft-shading curvature
+  (v^2 * f'') — dune/tuft/car shadow edges streaming under the aerial — on
+  top of a ~8 static floor at 24spp. Discrimination round next (3 parallel
+  excerpt tests): --camlock 35 (true static floor), --fstop 1.8 and --fstop 8
+  (DOF: is defocus the smoother or the noise source?). tf_section gained
+  --fstop / --camlock diagnostic flags.
