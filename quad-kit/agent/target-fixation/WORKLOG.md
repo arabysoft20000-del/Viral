@@ -158,3 +158,8 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   hides his head). v5 uses B6's proven front-left geometry (sight lines pass through the
   OPEN side of the windshield frame, not the glass), aimed at the true eye-hand midpoint
   rel(-0.42, 0.05), lens 36-38.
+- Board v5 (run 48372636126): B8 framing finally right (driver + wheel + hand in frame),
+  but the thread rendered as a thick red pole through his face: the eye anchor floated
+  0.16 m in FRONT of the face along the heading (projects above the cap from this
+  angle) and radius 0.014 is a pole at 1.7 m. Fixed: eye offset 0.05 forward / 0.03 up,
+  thread radius 0.008. Re-check on the S3 board leg, then the board is assembled.
