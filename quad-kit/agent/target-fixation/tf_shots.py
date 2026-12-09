@@ -83,12 +83,15 @@ def _raw_cameras(sec):
     rel = lambda dx, dy, dz: (lambda f: C(f) + Vector((dx, dy, dz)))
     if sec == "S1":
         return [
-            (1, 60, [(1, (16, -34, 24), (-1, -16, 0), 24),
-                     (30, (11, -24, 15), (0, -8, 0.4), 28),
-                     (60, (7.5, -13, 7.5), (1.2, -2, 0.6), 33)], lambda f: C(f)),
-            (61, 119, [(61, (10.5, 34, 3.4), (0.6, 62, 2.2), 30),
+            # B1 aerial: aim TRACKS the car (first version aimed ahead of it and the car
+            # left the frame entirely — caught in the S1 preview frames)
+            (1, 60, [(1, (13, -38, 20), rel(0, 1.5, 0.3), 26),
+                     (30, (9.5, -25, 12), rel(0, 1.0, 0.3), 30),
+                     (60, (6.5, -13.5, 6.5), rel(0, 0.5, 0.3), 34)], lambda f: C(f)),
+            # B2: the looming tree, a real push (start farther, end closer), focus on the tree
+            (61, 119, [(61, (11, 30, 3.6), (0.6, 62, 2.2), 30),
                        (86, (8.2, 40, 2.8), (0.6, 68, 2.4), 33),
-                       (119, (7.0, 44, 2.5), (0.7, 72, 2.2), 36)], lambda f: C(f) + Vector((0, 8, 0.8))),
+                       (119, (5.5, 52, 2.2), (0.6, 70, 2.2), 36)], _tree_top),
         ]
     if sec == "S2":
         return [
