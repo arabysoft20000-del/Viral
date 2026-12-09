@@ -1,7 +1,11 @@
 # Target Fixation production runs (Morgathia, branch agent/morgathia).
 # workflow_dispatch needs the file on the default branch, which we never touch; instead a push
 # that changes run/request.json on THIS branch starts one run, and the JSON carries the job:
-#   {script, args, name, drawer, gates}
+#   {script, args, name, drawer, gates, final, matrix}
+# args/name may contain {SEC}; with "matrix": "S1,S2,..." the job fans out per section
+# (one run id, parallel legs). With "final": "true" each leg also upscales its frames to a
+# 1080x1920 seg.mp4, runs the full gate suite on the runner, samples frames as jpgs, and
+# trims the PNG frames before upload; the artifact is then named final-s01..final-s05.
 name: TF Render
 
 on:
@@ -18,9 +22,26 @@ env:
   TF: quad-kit/agent/target-fixation
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      secs: ${{ steps.p.outputs.secs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          M=$(jq -r '.matrix // ""' $TF/run/request.json)
+          if [ -n "$M" ]; then echo "secs=$(echo $M | jq -R 'split(",")')" >> $GITHUB_OUTPUT;
+          else echo 'secs=[""]' >> $GITHUB_OUTPUT; fi
+          cat $TF/run/request.json
   run:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        sec: ${{ fromJSON(needs.plan.outputs.secs) }}
     defaults:
       run:
         shell: bash
@@ -28,13 +49,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read request
         id: req
+        env:
+          SEC: ${{ matrix.sec }}
         run: |
           R=$TF/run/request.json; cat $R
-          echo "script=$(jq -r .script $R)" >> $GITHUB_OUTPUT
-          echo "args=$(jq -r .args $R)" >> $GITHUB_OUTPUT
-          echo "name=$(jq -r .name $R)" >> $GITHUB_OUTPUT
-          echo "drawer=$(jq -r .drawer $R)" >> $GITHUB_OUTPUT
-          echo "gates=$(jq -r .gates $R)" >> $GITHUB_OUTPUT
+          SFX=$(echo "$SEC" | sed 's/^S/final-s0/')
+          sub() { echo "$1" | sed "s/{SEC}/$SEC/g; s/{SFX}/$SFX/g"; }
+          echo "script=$(sub "$(jq -r .script $R)")" >> $GITHUB_OUTPUT
+          echo "args=$(sub "$(jq -r .args $R)")" >> $GITHUB_OUTPUT
+          echo "drawer=$(jq -r '.drawer // "false"' $R)" >> $GITHUB_OUTPUT
+          echo "gates=$(jq -r '.gates // "false"' $R)" >> $GITHUB_OUTPUT
+          echo "final=$(jq -r '.final // "false"' $R)" >> $GITHUB_OUTPUT
+          if [ "$(jq -r '.final // "false"' $R)" = "true" ]; then NM="$SFX";
+          elif [ -n "$SEC" ]; then NM="$(sub "$(jq -r .name $R)")-$SEC";
+          else NM="$(jq -r .name $R)"; fi
+          echo "name=$NM" >> $GITHUB_OUTPUT
+          echo "artifact name: $NM"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -78,7 +108,6 @@ jobs:
           python $P get tex:aerial_sand tex:coast_sand_03 tex:asphalt_03 tex:rough_wood tex:pine_bark \
             model:island_tree_02 model:boulder_01 model:rock_07 model:dry_branches_medium_01 \
             model:grass_medium_01 model:grass_bermuda_01
-          du -sh quad-kit/rick-style-short/kit/rick-match/assets
       - name: Draw the driver (drawer)
         if: steps.req.outputs.drawer == 'true'
         run: |
@@ -99,6 +128,20 @@ jobs:
           echo "--- freezedetect"; ffmpeg -hide_banner -nostats -i out/preview.mp4 -map 0:v -vf freezedetect=n=0.001:d=0.2 -f null - 2>&1 | grep -c freeze_start | tee out/gate_freeze.txt || true
           echo "--- camera"; python quad-kit/tools/camera_measure.py out/preview.mp4 out/camera.json && python quad-kit/tools/camera_gate.py out/camera.json | tee out/gate_camera.txt || true
           echo "--- shimmer"; python quad-kit/tools/shimmer.py out/frames | tail -3 | tee out/gate_shimmer.txt || true
+      - name: Final encode + gates + trim
+        if: steps.req.outputs.final == 'true'
+        run: |
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'out/frames/*.png' \
+            -vf scale=1080:1920:flags=lanczos -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p -r 30 out/seg.mp4
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -of csv out/seg.mp4
+          echo "--- motion_check"; python quad-kit/tools/motion_check.py out/frames --fps 30 | tail -6 | tee out/gate_motion.txt || true
+          echo "--- freezedetect"; ffmpeg -hide_banner -nostats -i out/seg.mp4 -map 0:v -vf freezedetect=n=0.001:d=0.2 -f null - 2>&1 | grep -c freeze_start | tee out/gate_freeze.txt || true
+          echo "--- camera"; python quad-kit/tools/camera_measure.py out/seg.mp4 out/camera.json && python quad-kit/tools/camera_gate.py out/camera.json | tee out/gate_camera.txt || true
+          echo "--- shimmer"; python quad-kit/tools/shimmer.py out/frames | tail -3 | tee out/gate_shimmer.txt || true
+          mkdir -p out/samples
+          i=0; for f in out/frames/f*.png; do i=$((i+1)); if [ $((i % 30)) -eq 1 ]; then ffmpeg -v error -y -i "$f" -q:v 3 "out/samples/$(basename $f .png).jpg"; fi; done
+          ls out/samples | head; du -sh out/seg.mp4
+          rm -rf out/frames out/parts
       - name: Upload artifact
         if: always()
         uses: actions/upload-artifact@v4
