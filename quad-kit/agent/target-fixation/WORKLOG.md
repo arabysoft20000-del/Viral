@@ -51,3 +51,7 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
 
 ## Log
 - (start) Phase 3: writing tf_lib.py (world + car), tf_stills.py, workflow tf.yml.
+- CI access: workflow_dispatch 404s for workflows not on the fork's default branch, and we
+  never push to main. Solution: tf.yml triggers on PUSH to agent/morgathia when
+  run/request.json changes; the JSON carries {script, args, name, drawer, gates}. One push =
+  one run. All later runs go through request.json edits.

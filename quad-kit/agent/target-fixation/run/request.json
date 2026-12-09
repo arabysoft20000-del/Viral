@@ -1,0 +1,1 @@
+{"args":"--out out --pct 50 --samples 32","drawer":"false","gates":"false","name":"tf-stills-p3","script":"quad-kit/agent/target-fixation/tf_stills.py"}

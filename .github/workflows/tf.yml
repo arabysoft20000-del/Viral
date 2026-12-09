@@ -1,30 +1,13 @@
 # Target Fixation production runs (Morgathia, branch agent/morgathia).
-# One generic job: fetch assets -> (optionally) draw the driver -> run a Blender script ->
-# (optionally) encode + gate the frames -> upload out/ as an artifact.
+# workflow_dispatch needs the file on the default branch, which we never touch; instead a push
+# that changes run/request.json on THIS branch starts one run, and the JSON carries the job:
+#   {script, args, name, drawer, gates}
 name: TF Render
 
 on:
-  workflow_dispatch:
-    inputs:
-      script:
-        description: 'Blender script (repo path)'
-        required: true
-      args:
-        description: 'Args after --'
-        required: false
-        default: ''
-      name:
-        description: 'Artifact name'
-        required: true
-        default: 'tf-out'
-      drawer:
-        description: 'Draw driver parts first (true/false)'
-        required: false
-        default: 'false'
-      gates:
-        description: 'Encode out/frames to preview.mp4 and run gates (true/false)'
-        required: false
-        default: 'false'
+  push:
+    branches: [agent/morgathia]
+    paths: ['quad-kit/agent/target-fixation/run/request.json']
 
 permissions:
   contents: read
@@ -43,6 +26,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - name: Read request
+        id: req
+        run: |
+          R=$TF/run/request.json; cat $R
+          echo "script=$(jq -r .script $R)" >> $GITHUB_OUTPUT
+          echo "args=$(jq -r .args $R)" >> $GITHUB_OUTPUT
+          echo "name=$(jq -r .name $R)" >> $GITHUB_OUTPUT
+          echo "drawer=$(jq -r .drawer $R)" >> $GITHUB_OUTPUT
+          echo "gates=$(jq -r .gates $R)" >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -88,18 +80,18 @@ jobs:
             model:grass_medium_01 model:grass_bermuda_01
           du -sh quad-kit/rick-style-short/kit/rick-match/assets
       - name: Draw the driver (drawer)
-        if: inputs.drawer == 'true'
+        if: steps.req.outputs.drawer == 'true'
         run: |
           python -m pip install --quiet -r quad-kit/agent/drawer/requirements.txt
           python quad-kit/agent/drawer/draw.py parts $TF/driver.json --out out/parts --presets all
           python quad-kit/agent/drawer/draw.py card $TF/driver.json --out out/parts
           ls out/parts/parts/driver/
-      - name: Run ${{ inputs.script }}
+      - name: Run script
         run: |
-          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P "${{ inputs.script }}" -- ${{ inputs.args }} 2>&1 | grep -vE "^Fra:|Sample [0-9]" | tail -80
+          ~/blender/blender -b -y --factory-startup --python-exit-code 1 -P "${{ steps.req.outputs.script }}" -- ${{ steps.req.outputs.args }} 2>&1 | grep -vE "^Fra:|Sample [0-9]" | tail -80
           ls -la out/ 2>/dev/null | head -30
       - name: Encode preview + gates
-        if: inputs.gates == 'true'
+        if: steps.req.outputs.gates == 'true'
         run: |
           ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'out/frames/*.png' -c:v libx264 -pix_fmt yuv420p -crf 15 out/preview.mp4
           ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -of csv out/preview.mp4
@@ -111,6 +103,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.name }}
+          name: ${{ steps.req.outputs.name }}
           path: out/
           retention-days: 14
