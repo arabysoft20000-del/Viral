@@ -80,6 +80,7 @@ def _raw_cameras(sec):
     """[(f0, f1, raw_keys, focus_fn)] — a key's loc/aim may be a callable of frame
     (car-riding shots); cameras() below bakes them into plain EaseCams."""
     C = _carpos(sec); H = _head(sec)
+    H3 = lambda f: H(f) + Vector((0, 0, -0.08))   # B3 caption-clearing aim (see S2)
     rel = lambda dx, dy, dz: (lambda f: C(f) + Vector((dx, dy, dz)))
     if sec == "S1":
         return [
@@ -100,10 +101,14 @@ def _raw_cameras(sec):
         return [
             # B3 interior slide. Camera audit R3: inserted f193 key so the move LANDS
             # 12 f before the stare snap "اتسمرت" (f205) instead of sliding through it.
-            (120, 239, [(120, rel(0.55, -0.05, 1.52), H, 30),
-                        (160, rel(0.48, 0.25, 1.51), H, 32),
-                        (193, rel(0.44, 0.38, 1.505), H, 34),
-                        (239, rel(0.40, 0.52, 1.50), H, 34)], H),
+            # Caption fix (finisher, §5): the assembled film showed the 70% caption
+            # line grazing the bottom edge of his chin in this close framing — aim
+            # 0.08 m below the head centre so the face rides ~10% higher and the
+            # chin clears the caption band. Focus stays on H (his face).
+            (120, 239, [(120, rel(0.55, -0.05, 1.52), H3, 30),
+                        (160, rel(0.48, 0.25, 1.51), H3, 32),
+                        (193, rel(0.44, 0.38, 1.505), H3, 34),
+                        (239, rel(0.40, 0.52, 1.50), H3, 34)], H),
             # B4 eyes MCU. Visual QA (c): board frame put his chin at ~78-80% (inside the
             # 70% caption band) — pulled back + widened so the lower face clears the band.
             (240, 316, [(240, rel(-1.30, 1.42, 1.56), rel(-0.42, 0.08, 1.35), 33),

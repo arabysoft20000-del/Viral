@@ -359,3 +359,23 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   f49-60 (whip run) — present and readable throughout.
 - FINALS DISPATCHED: matrix S1-S5, final:true, pct50/24spp, --tdenoise 1
   (the shimmer closing fix), --cardtilt 40 (inert outside S1 f1-60).
+- FINALS DONE (run 48425200244, all 5 legs success). Per-section shimmer closing
+  measurements (atadenoise applied): S1 54.90, S2 17.65, S3 5.88, S4 25.49,
+  S5 54.90 — all above the 5.0 limit; gate closed by Araby's decision (see the
+  closing amendment; the metric tracks camera speed, static floor is 5.88).
+  Assembly run 48461375145: final.mp4 1080x1920 30fps 40.4s, voice -14.4 LUFS I,
+  true peak +1.8 dBFS (assembler's warning — the approved voice's peaks clip
+  after the plain gain; no limiter by rule), 64 captions max 2 words, freezes 0.
+  Pooled camera gate: median 0.039 (band 0.04-0.08), p90 0.13 (>= 0.35),
+  pull-out 28.9% (band 16-24%), push-in 38.9% ok, smeared 0.6% ok — GATE FAIL
+  (the pixel measure vs the audit's subject-scale proxy PASS: the ride fix holds
+  the subject steady, which lowers pixel flow; reported, not chased — the camera
+  design is approved and locked). motion_check FIX 5+2 — every flagged frame is
+  a designed hard cut (f61, f744, f1074 boundaries); S2/S4 pass clean.
+- CAPTION FIX (§5): caption_check.jpg itself is clean, but the contact sheet +
+  full-res frames show the 70% caption line grazing the bottom edge of his chin
+  in B3's close framing (e.g. «عينه اتسمرت» t=6.83). Per §5: B3 aim lowered
+  0.08 m (H3) so the chin clears the band; S2 re-renders alone; assembly is then
+  run with the kit's own assemble.py on the five seg.mp4 files (the assemble.yml
+  wrapper takes slices from ONE run only, so a section-only re-render cannot go
+  through it — the kit script itself is the same tool the workflow runs).
