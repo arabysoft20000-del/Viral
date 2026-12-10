@@ -345,6 +345,7 @@ TILT = {"S3": (523, 592, 40.0)}
 # preview clips (tf_section.py --clip NAME): frame ranges per section
 CLIPS = {
     "proof": {"S1": (86, 192), "S2": (193, 231)},       # shots 4+5+6+7: shock -> fixation (Araby's proof)
+    "beats": {"S1": (61, 85), "S2": (241, 316), "S3": (419, 522), "S4": (824, 941), "S5": (942, 1014)},  # one key beat per section, one dispatch
     "reveal": {"S1": (61, 85)},                          # shot 3
     "war": {"S2": (241, 316)},                           # shot 8
     "irony": {"S3": (419, 522)},                         # shot 11
