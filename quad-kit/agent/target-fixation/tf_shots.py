@@ -106,10 +106,10 @@ def _raw_cameras(sec):
     C = _carpos(sec); H = _head(sec)
     rel = lambda dx, dy, dz: (lambda f: C(f) + Vector((dx, dy, dz)))
     Wp = lambda f: C(f) + Vector((-0.42, 0.48, 1.16))          # steering wheel centre
-    EYE = lambda f: C(f) + Vector((-0.42, -0.30, 1.45))        # eye line (shot 7 ECU aim: eyes only, mouth cropped out)
+    EYE = lambda f: C(f) + Vector((-0.42, -0.30, 1.47))        # eye line (shot 7 ECU aim: eyes only, mouth cropped out)
     treeAim = lambda f: Vector((TREE.x, TREE.y, 2.6))
     carC = lambda f: C(f) + Vector((0, 1, 0.8))
-    aim6 = lambda f: Wp(f).lerp(H(f), _ss((f - 132) / 30.0))   # shot 6: wheel -> face
+    aim6 = lambda f: Wp(f).lerp(H(f), _ss((f - 130) / 28.0))   # shot 6: wheel -> face
     aim11 = lambda f: H(f).lerp(C(f) + Vector((-0.42, 0.44, 1.20)), _ss((f - 455) / 45.0))
     aim12 = lambda f: Vector(((C(f).x + TREE.x) / 2, (C(f).y + TREE.y) / 2, 0.8))
     aimB8 = lambda f: C(f) + Vector((-0.42, 0.08, 1.35))
@@ -130,15 +130,17 @@ def _raw_cameras(sec):
             # shot 3: over his shoulder — the tree stands in his road; he hasn't seen it
             (61, 85, [(61, rel(0.38, -1.25, 1.64), treeAim, 33),
                       (85, rel(0.33, -1.08, 1.60), treeAim, 35)], treeAim),
-            # shots 4+5: the shock fills the frame, then the face FREEZES in it
-            (86, 126, [(86, rel(-0.98, 1.08, 1.51), H, 46),
-                       (104, rel(-0.90, 1.00, 1.50), H, 49),
-                       (126, rel(-0.86, 0.96, 1.495), H, 50)], H),
+            # shots 4+5: the shock fills the frame, then the face FREEZES in it.
+            # Camera rides a touch HIGH (proof v2: from level, the cap brim eats the
+            # brow band — a slight top angle + the cap-lift key bares the brows).
+            (86, 126, [(86, rel(-0.92, 1.02, 1.60), H, 48),
+                       (104, rel(-0.86, 0.96, 1.58), H, 50),
+                       (126, rel(-0.82, 0.92, 1.57), H, 51)], H),
             # shot 6: hands yank the wheel (front-left, close — wheel + both hands
             # fill the frame), the camera rises from the wheel to his strained face
-            (127, 192, [(127, rel(-0.95, 0.75, 1.42), aim6, 36),
-                        (158, rel(-0.78, 0.88, 1.49), aim6, 37),
-                        (192, rel(-0.66, 0.94, 1.52), aim6, 38)], aim6),
+            (127, 192, [(127, rel(-1.05, 0.72, 1.46), aim6, 35),
+                        (158, rel(-0.86, 0.86, 1.52), aim6, 37),
+                        (192, rel(-0.72, 0.92, 1.54), aim6, 38)], aim6),
         ]
     if sec == "S2":
         return [
@@ -146,8 +148,8 @@ def _raw_cameras(sec):
             # tight on the eye line so the mouth is out of frame; the tree speck
             # lives in the pupils (refl). Proof v1 framed the whole face and the
             # talking grin broke the stare — this crop is the fix.
-            (193, 240, [(193, rel(-0.44, 0.16, 1.47), EYE, 58),
-                        (240, rel(-0.44, 0.17, 1.465), EYE, 60)], EYE),
+            (193, 240, [(193, rel(-0.47, 0.30, 1.45), EYE, 57),
+                        (240, rel(-0.46, 0.30, 1.45), EYE, 58)], EYE),
             # shot 8: the war — MCU (the old B4 geometry, proven), two attempts
             (241, 316, [(241, rel(-1.30, 1.42, 1.56), aimB8, 33),
                         (316, rel(-1.16, 1.26, 1.53), aimB8, 35)], H),
@@ -258,10 +260,10 @@ ACTING = {
         (55, dict(mo_smile=0.62, brow_lift=0.2)),                               # shot 2: the smile grows — last safe moment
         (61, dict(eo=0.85, look=0.1, tilt=-2.0)),                               # shot 3: head high, hasn't seen it
         (80, dict(eo=0.95, ew=0.5, brow_lift=0.45)),                            # «شجرة» lands — registering
-        (86, dict(eo=1.0, ew=1.0, brow_lift=1.0, hat_lift=0.10, arc=0.1,
-                  mo_open=0.45, mo_smile=-0.25, mo_teeth=0.25, hop=0.02, squash=0.97)),  # shot 4: SHOCK — cap jolts up, brows bared, mouth acted (no lipsync on this phrase)
-        (92, dict(hop=0.0, squash=1.0, hat_lift=0.09)),                          # the jolt settles, the face doesn't
-        (110, dict(eo=1.0, ew=0.95, brow_lift=0.95, hat_lift=0.09, mo_open=0.4, mo_smile=-0.25)),  # shot 5: frozen in it
+        (86, dict(eo=1.0, ew=1.0, brow_lift=1.0, hat_lift=0.16, arc=0.1,
+                  mo_open=0.45, mo_smile=-0.25, mo_teeth=0.25, hop=0.02, squash=0.97)),  # shot 4: SHOCK — cap pops up, brows bared, mouth acted (no lipsync on this phrase)
+        (92, dict(hop=0.0, squash=1.0, hat_lift=0.10)),                          # the jolt settles, the face doesn't
+        (110, dict(eo=1.0, ew=0.95, brow_lift=0.95, hat_lift=0.07, mo_open=0.4, mo_smile=-0.25)),  # shot 5: frozen in it
         (120, dict(mo_open=0.42, mo_smile=-0.3)),
         (127, dict(lean=-6.0, tilt=-5.0, mo_teeth=0.9, brow=-0.35, eo=1.0, ew=0.85, hat_lift=0.04)),  # shot 6: the yank, teeth gritted
         (145, dict(lean=4.0, tilt=3.0, mo_teeth=0.9)),                           # his whole body throws with the wheel
@@ -269,7 +271,7 @@ ACTING = {
         (192, dict(eo=1.0, ew=0.85, look=0.5, brow=-0.2, mo_teeth=0.5)),         # eyes already locking (shot 7 next)
     ],
     "S2": [
-        (193, dict(eo=1.0, ew=0.85, look=0.5, brow_lift=0.6, hat_lift=0.06)),   # shot 7: THE STARE (refl in the eyes, cap lifted clear)
+        (193, dict(eo=1.0, ew=0.85, look=0.5, brow_lift=0.6, hat_lift=0.08)),   # shot 7: THE STARE (refl in the eyes, cap lifted clear)
         (215, dict(brow_lift=0.55, look=0.52)),
         (240, dict(look=0.55)),
         (252, dict(look=-0.85, hdx=-0.05, tilt=-3.0)),                          # shot 8 attempt 1: head starts to the road

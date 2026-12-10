@@ -57,8 +57,11 @@ VO = os.path.join(TF.HERE, "voice.wav"); WJ = os.path.join(TF.HERE, "words.json"
 # the shock phrase (2.83-4.19) is EXCLUDED from the lipsync spans on purpose: the
 # scenario directs that moment as pure experience — mouth half-open, no sound coming
 # out of HIM (the narration is his inner voice there). His mouth is keyed acting on
-# those frames; lipsync owns every other phrase as usual.
-drv.speak([(0.0, 2.83), (4.19, 39.73)], -(SEC0 - 1) / 30.0, WJ, VO, fps=30, nf=SEC1, gain=0.85)
+# those frames; lipsync owns every other phrase as usual. Span 1 ends at 2.60, not
+# 2.83: proof v2 showed the last included word's decay tail (mo_smile clamped to
+# 0.54, teeth) bleeding ~9 frames into the shock — «شجرة» is sacrificed from the
+# lipsync instead (shot 3 is over his shoulder; his mouth is barely visible there).
+drv.speak([(0.0, 2.60), (4.19, 39.73)], -(SEC0 - 1) / 30.0, WJ, VO, fps=30, nf=SEC1, gain=0.85)
 for f, kv in SH.ACTING[SEC]: drv.key(f, **kv)
 drv.solve(FRAMES)
 # ------------------------------------------------------------- THE BLINK DEVICE
