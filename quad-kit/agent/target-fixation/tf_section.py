@@ -54,7 +54,11 @@ if SEC == "S1":
         return a.lerp(b, u)
     drv.grab["L"] = _grabL
 VO = os.path.join(TF.HERE, "voice.wav"); WJ = os.path.join(TF.HERE, "words.json")
-drv.speak([(0.0, 39.73)], -(SEC0 - 1) / 30.0, WJ, VO, fps=30, nf=SEC1, gain=0.85)
+# the shock phrase (2.83-4.19) is EXCLUDED from the lipsync spans on purpose: the
+# scenario directs that moment as pure experience — mouth half-open, no sound coming
+# out of HIM (the narration is his inner voice there). His mouth is keyed acting on
+# those frames; lipsync owns every other phrase as usual.
+drv.speak([(0.0, 2.83), (4.19, 39.73)], -(SEC0 - 1) / 30.0, WJ, VO, fps=30, nf=SEC1, gain=0.85)
 for f, kv in SH.ACTING[SEC]: drv.key(f, **kv)
 drv.solve(FRAMES)
 # ------------------------------------------------------------- THE BLINK DEVICE
