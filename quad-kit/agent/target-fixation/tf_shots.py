@@ -263,10 +263,10 @@ ACTING = {
         (55, dict(mo_smile=0.62, brow_lift=0.2)),                               # shot 2: the smile grows — last safe moment
         (61, dict(eo=0.85, look=0.1, tilt=-2.0)),                               # shot 3: head high, hasn't seen it
         (80, dict(eo=0.95, ew=0.5, brow_lift=0.45)),                            # «شجرة» lands — registering
-        (86, dict(eo=1.0, ew=1.0, brow_lift=1.0, hat_lift=0.16, arc=0.1,
-                  mo_open=0.45, mo_smile=-0.25, mo_teeth=0.25, hop=0.02, squash=0.97)),  # shot 4: SHOCK — cap pops up, brows bared, mouth acted (no lipsync on this phrase)
-        (92, dict(hop=0.0, squash=1.0, hat_lift=0.10)),                          # the jolt settles, the face doesn't
-        (110, dict(eo=1.0, ew=0.95, brow_lift=0.95, hat_lift=0.07, mo_open=0.4, mo_smile=-0.25)),  # shot 5: frozen in it
+        (86, dict(eo=1.0, ew=1.0, brow_lift=1.0, arc=0.1,
+                  mo_open=0.45, mo_smile=-0.25, mo_teeth=0.25, hop=0.02, squash=0.97)),  # shot 4: SHOCK — brows max, mouth acted (no lipsync on this phrase). NO hat_lift: the rig adds it as a world-space forward slide, not a rise — proof v2-v4 showed it drags the cap over the face and shadows the ECU black.
+        (92, dict(hop=0.0, squash=1.0)),                                         # the jolt settles, the face doesn't
+        (110, dict(eo=1.0, ew=0.95, brow_lift=0.95, mo_open=0.4, mo_smile=-0.25)),  # shot 5: frozen in it
         (120, dict(mo_open=0.42, mo_smile=-0.3)),
         (127, dict(lean=-6.0, tilt=-5.0, mo_teeth=0.9, brow=-0.35, eo=1.0, ew=0.85, hat_lift=0.04)),  # shot 6: the yank, teeth gritted
         (145, dict(lean=4.0, tilt=3.0, mo_teeth=0.9)),                           # his whole body throws with the wheel
@@ -274,7 +274,7 @@ ACTING = {
         (192, dict(eo=1.0, ew=0.85, look=0.5, brow=-0.2, mo_teeth=0.5)),         # eyes already locking (shot 7 next)
     ],
     "S2": [
-        (193, dict(eo=1.0, ew=0.85, look=0.5, brow_lift=0.6, hat_lift=0.08)),   # shot 7: THE STARE (refl in the eyes, cap lifted clear)
+        (193, dict(eo=1.0, ew=0.85, look=0.5, brow_lift=0.6)),                  # shot 7: THE STARE (refl in the eyes)
         (215, dict(brow_lift=0.55, look=0.52)),
         (240, dict(look=0.55)),
         (252, dict(look=-0.85, hdx=-0.05, tilt=-3.0)),                          # shot 8 attempt 1: head starts to the road
