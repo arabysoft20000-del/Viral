@@ -385,3 +385,45 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   toward shipping it. The S2 re-render (run 48462248794, B3 chin fix) may finish
   but is NOT to be assembled. A fix list built from Araby's specific notes is
   being collected by the parent agent; work resumes only on that list.
+
+## REBUILD — ACTING FIRST (2026-12-10, coordinator: Morgathia as DIRECTOR)
+- Araby's diagnosis of assembly 1: «مفيش تمثيل» — no acting. His rules, now the
+  house law: «الشورتس كلو مفروض تمثيل» and «كل كلمه ليها صاحب» (every word has an
+  owner performing it). He approved Morgathia's NEW directing scenario
+  (DIRECTOR_SCENARIO.md in this folder: 22 shots, 5 movements, the driver's FACE
+  is the hero) and then gave FULL directorial authority: "انا موافق للنهايه عيزك
+  تكوني المخرج و صاحب القرار" — no mid-build approval checkpoints; the director
+  judges the acting previews herself, fixes weak beats on her own authority, and
+  delivers ONE final report. Staffing: unlimited helpers authorized ("100 agent")
+  on one condition — the work comes out good; single-writer rule stands (this
+  coordinator alone writes/pushes/dispatches; helpers read-only).
+- FIRST DELIVERABLE (his ask: «محتاج اشوفك اتعلمتي الدرس» — proof, not promises):
+  the shock->fixation PROOF CLIP (scenario shots 4+7, f86-231) at preview
+  settings, ahead of everything else.
+- What changed vs the rejected build (performance layer only — world, car,
+  driver design, seat/wheel/ride fixes and the voice stay locked):
+  * tf_shots.py REWRITTEN: sections follow the scenario's movements
+    (S1 f1-192, S2 f193-418, S3 f419-665, S4 f666-941, S5 f942-1212); 22 shot
+    segments with cuts on phrase starts; ONE global car track (the approved key
+    positions/timings merged) so boundaries can't break continuity; a full
+    ACTING score per shot (face/brows/gaze/body/hands); STEER_ADD keys (shot-6
+    yank, shot-11 creep, shot-16 micros landing on the SAME frames as the look
+    micros); TILT now data-driven (shot 12's aerial only, 40 deg); the thread
+    gag moved to shot 12 as the eye->tree sight line.
+  * THE BLINK DEVICE (tf_section.py): solve()'s automatic blinks are perfectly
+    undone across f197..f941 by restoring drv.val("eo"/"arc") post-solve (ten
+    natural blinks die there: f258, 316, 363, 447, 509, 571, 617, 690, 767,
+    855); the FIRST blink is forced on «الخلاصة» at centre f946 with the rig's
+    own blink profile (a natural blink at f945 reinforces it).
+  * SHOT 7 REFLECTION: a true reflection isn't possible on a painted card, so
+    the drawer paints it: new face param "refl" (draw.py eye(), wide branch) —
+    a tiny tree (green canopy + trunk) standing in the pupil. Injected per-frame
+    via tf_lib.paint_faces' new extra hook (f193-240 only), so the face cache
+    key carries it. NOT silently dropped — judged on the proof clip.
+  * Shot 1's relaxed door hand: build_car gained a doorL rest empty; in S1 the
+    left grab target glides door->wheel f116-134 (hand slaps back for the yank).
+  * Local uncommitted tf_lib.py experiment (ground blend weights) REVERTED —
+    HEAD is the code that rendered the approved finals; the rebuild changes the
+    performance layer, not the locked world.
+- Proof dispatch: matrix S1,S2, --clip proof, pct40/12spp, gates on (each leg
+  encodes its own preview.mp4).

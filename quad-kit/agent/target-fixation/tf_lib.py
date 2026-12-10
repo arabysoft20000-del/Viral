@@ -436,8 +436,13 @@ def build_car():
         e = bpy.data.objects.new(nm, None); bpy.context.scene.collection.objects.link(e)
         e.parent = root; e.matrix_parent_inverse = Matrix.Identity(4); e.location = fp
         plants[nm] = e
+    # door-top rest point for the driver's left hand (rebuild, scenario shot 1: one
+    # hand relaxed on the open door while the other rests on the wheel)
+    doorL = bpy.data.objects.new("doorL", None); bpy.context.scene.collection.objects.link(doorL)
+    doorL.parent = root; doorL.matrix_parent_inverse = Matrix.Identity(4)
+    doorL.location = (-0.90, -0.28, 1.02)
     print("CAR BUILT (real-car rework)", flush=True)
-    return dict(root=root, steer=steer, spin=steer_spin, grips=grips, plants=plants, wheels=wheels)
+    return dict(root=root, steer=steer, spin=steer_spin, grips=grips, plants=plants, wheels=wheels, doorL=doorL)
 
 
 def pose_car(car, loc, yaw_deg, steer_deg, travel, roll=0.0, pitch=0.0):
@@ -495,12 +500,15 @@ def make_driver(parts_dir, key, cam, car):
     return t
 
 
-def paint_faces(parts_dir, toons, frames, py="python3"):
-    """same job/key format as toonrig.paint_faces, painted by OUR drawer (draw.py faces)."""
+def paint_faces(parts_dir, toons, frames, py="python3", extra=None):
+    """same job/key format as toonrig.paint_faces, painted by OUR drawer (draw.py faces).
+    extra: optional fn(f) -> dict merged into the frame's face params before hashing
+    (rebuild: the shot-7 "refl" tree speck in the eyes, which is not a rig channel)."""
     jobs = []; out = {}
     for t in toons:
         for f in frames:
             fp = t.face_fp(f)
+            if extra: fp.update(extra(f))
             q = {k: (round(v / 0.02) * 0.02 if isinstance(v, float) else v) for k, v in sorted(fp.items())}
             q["_v"] = TR.MOUTH_V
             k_ = hashlib.md5(json.dumps(q, sort_keys=True).encode()).hexdigest()[:14]

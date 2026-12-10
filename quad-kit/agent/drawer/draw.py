@@ -268,10 +268,10 @@ def paint_hair_front(cv, sp, hg, front, extra, hm):
 # =============================================================================================== face (per frame)
 def face_defaults():
     return dict(eo=0.8, ew=0.0, arc=0.0, look=0.0, brow=0.0, brow_lift=0.0, mo_open=0.0, mo_smile=0.1, mo_wide=0.95, mo_asym=0.3,
-                mo_teeth=0.0, red=0.0, sweat=False, vein=False)
+                mo_teeth=0.0, red=0.0, sweat=False, vein=False, refl=0.0)
 
 
-def eye(cv, x, y, w, h, eo, ew, arc, look, clip, sun=False):
+def eye(cv, x, y, w, h, eo, ew, arc, look, clip, sun=False, refl=0.0):
     if sun: return
     if eo < 0.1:
         b = 0.07 if arc > 0 else -0.05
@@ -289,6 +289,14 @@ def eye(cv, x, y, w, h, eo, ew, arc, look, clip, sun=False):
         cv.stroke(ell(x, y, w * 1.25, h * 1.15, n=40), 0.03, closed=True, clip=clip)
         pm = cv.mask_of(ell(x + look * 0.05, y + 0.02, w * 0.62, h * 0.66, n=24))
         cv.fill(None, INK, mask=pm if clip is None else ImageChops.multiply(pm, clip), grad=0, tex=0)
+        if refl:
+            # the fixation speck (target-fixation shot 7): a tiny tree standing in the
+            # pupil — canopy + trunk in deep green on the ink, so the locked eye
+            # literally holds what it is locked on. Drawn before the highlight.
+            px, py = x + look * 0.05, y + 0.02
+            cv.dot(px - w * 0.07, py - h * 0.13, 0.021, "#4a7d2a")
+            cv.dot(px + w * 0.11, py - h * 0.05, 0.014, "#3c6b21")
+            cv.line([(px, py - h * 0.03), (px, py + h * 0.17)], 0.010, "#2c4d16")
         cv.dot(x + look * 0.05 - w * 0.25, y - h * 0.25, 0.022, "#ffffff")
         return
     cv.fill(None, INK, mask=m, grad=0, tex=0)
@@ -417,7 +425,7 @@ def paint_face(sp, R, fp, path=None):
     facial_hair(cv, sp, hg, f, hm, "under")
     eyes = [(-0.28, -0.04, 0.085 * es, 0.13 * es), (0.28, -0.05, 0.082 * es, 0.13 * es)]
     for (x, y, w, h) in eyes:
-        eye(cv, x, y, w, h, f["eo"], f.get("ew", 0.0), f.get("arc", 0.0), f.get("look", 0.0), hm, sun=sun)
+        eye(cv, x, y, w, h, f["eo"], f.get("ew", 0.0), f.get("arc", 0.0), f.get("look", 0.0), hm, sun=sun, refl=f.get("refl", 0.0))
     b = f.get("brow", 0.0) * 0.14; bl = f.get("brow_lift", 0.0) * 0.14 + (0.04 if sun else 0)
     by = -0.38 - bl; th = 0.05 * bt
     brow(cv, -0.46, by + 0.02, -0.14, by - 0.02 - b, th, hm)
