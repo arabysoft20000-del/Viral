@@ -379,3 +379,9 @@ judge; stop only if the same gate fails twice after fixes, or a hard blocker).
   run with the kit's own assemble.py on the five seg.mp4 files (the assemble.yml
   wrapper takes slices from ONE run only, so a section-only re-render cannot go
   through it — the kit script itself is the same tool the workflow runs).
+- ASSEMBLY 1 REJECTED BY ARABY (2026-12-10): he watched the assembled film
+  (run 48461375145) and rejected it wholesale — "النسخه كلها بايظه" (the whole
+  version is ruined). STOP on this version: no re-assembly, no SFX mux, nothing
+  toward shipping it. The S2 re-render (run 48462248794, B3 chin fix) may finish
+  but is NOT to be assembled. A fix list built from Araby's specific notes is
+  being collected by the parent agent; work resumes only on that list.
