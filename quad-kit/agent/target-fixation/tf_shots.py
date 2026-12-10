@@ -144,12 +144,15 @@ def _raw_cameras(sec):
         ]
     if sec == "S2":
         return [
-            # shot 7: EXTREME close on the eyes ONLY (scenario: «عينيه بس») — framed
-            # tight on the eye line so the mouth is out of frame; the tree speck
-            # lives in the pupils (refl). Proof v1 framed the whole face and the
-            # talking grin broke the stare — this crop is the fix.
-            (193, 240, [(193, rel(-0.47, 0.30, 1.45), EYE, 57),
-                        (240, rel(-0.46, 0.30, 1.45), EYE, 58)], EYE),
+            # shot 7: EXTREME close on the eyes (scenario: «عينيه بس») — the aim sits
+            # ON the eye line so the mouth rides to the bottom edge; the tree speck
+            # lives in the pupils (refl). Proof v1 (1.04m) framed the whole face and
+            # the talking grin broke the stare; v2/v3 tried 0.46-0.67m and the frame
+            # went black under the cap (proximity failure, cause unproven) — so this
+            # framing returns to the v1-proven ~1.0m distance and wins the crop by
+            # AIM (eye line at frame centre), not by moving in.
+            (193, 240, [(193, rel(-0.58, 0.62, 1.49), EYE, 56),
+                        (240, rel(-0.56, 0.60, 1.485), EYE, 57)], EYE),
             # shot 8: the war — MCU (the old B4 geometry, proven), two attempts
             (241, 316, [(241, rel(-1.30, 1.42, 1.56), aimB8, 33),
                         (316, rel(-1.16, 1.26, 1.53), aimB8, 35)], H),
